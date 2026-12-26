@@ -66,7 +66,11 @@ python -m http.server 8080
 
 ### 本地验证与部署文件
 
-门户的 11 个探测均请求各工具既有域名的 `/health`。返回 2xx 表示该接口可达。UV、XRD 和仿真归档的探测读取静态 JSON；其余探测访问服务端。浏览器需要响应头 `Access-Control-Allow-Origin: https://zuestian.github.io`。
+门户并行请求 11 个工具各自的 `/health`，逐项更新。服务需返回成功状态及约定的 JSON。TEM 还要求模型已加载，BET 检查 MWCNT 与 SWCNT 的 BET 模型及 MWCNT 电阻率模型。UV、XRD 和仿真归档读取静态 JSON，单独标注“静态站点”。探测超时为 7 秒。跨域响应需要 `Access-Control-Allow-Origin: https://zuestian.github.io`。
+
+从仓库根目录运行 `python tools/check_suite.py` 可复核公网 HTTPS、门户入口、各站点核心资源、模型状态、统计接口和炉管归档入口。生产机的 `cnt-health.timer` 每 5 分钟执行 `--loopback` 版本，保留 HTTPS 主机名和证书校验，跳过外部 Pages 站点。失败后重试一次，结果写入 systemd 日志。巡检不会提交分析、写入业务数据或调用付费模型。
+
+视觉网关依赖 `server/requirements-vision.txt` 中的 Pillow。为避免影响其他工具，可在独立发布目录运行 `/opt/science-tools/.venv/bin/python -m pip install --only-binary=:all: --target "$release" -r server/requirements-vision.txt`。将 `server/vision_api.py` 放入该目录，使用 `bash deploy/ali/install-vision.sh "$release"` 时显式指定 `/opt/cnt-vision/releases/` 下的版本。切换前检查无在途对话。脚本同时安装仓库中的网关及代理配置，已有生产机须先核对本地差异。
 
 `deploy/ali/science-tools.caddy` 负责 GrainPeak、UV、Raman、XRD 和仿真归档。XRD 文档根需同时包含 `CNT-XRD.html` 与 `health`；仿真目录页发布 `public/` 的内容。原有炉管报告由独立的 `SIM_DB_ARCHIVE_ROOT` 提供，默认使用生产机已有的 `/opt/cnt-bet/public`。可通过 Caddy 服务环境变量 `CNT_XRD_ROOT`、`SIM_DB_ROOT` 指向现有静态目录。接入已有站点时，应先合并同域名配置，整个 Caddy 配置中每个域名只定义一次。
 

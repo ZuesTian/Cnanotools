@@ -1,0 +1,145 @@
+"""Read-only CNT probes. Use --loopback on the Caddy host, omit for public DNS."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from http.client import HTTPSConnection, HTTPException
+import json
+import re
+import socket
+import ssl
+import time
+from urllib.parse import urljoin, urlsplit
+
+DOMAIN = "47.236.76.214.nip.io"
+ORIGIN = "https://zuestian.github.io"
+SITES = {
+    # host prefix, page title marker, first-party script
+    "vision": ("cnt-vision", None, None),
+    "opt": ("opt-cnt", "OptCNT", "app.js"),
+    "tem": ("tem-cnt", "TEM CNT", "static/js/app.js"),
+    "sem": ("sem", "SEM CNT", "static/js/app.js"),
+    "grain": ("grain-peak", "GrainPeak", "app.js"),
+    "uv": ("uv-spectrum", "UV Spectrum", "core.js"),
+    "raman": ("raman", "RamanFit", "app.js"),
+    "xrd": ("cnt-xrd", "XRD", None),
+    "bet": ("", "CNT-BET", "js/init.js"),
+    "production": ("cnt-analysis", "生产数据分析", "assets/index-"),
+    "furnace": ("sim-db", "模拟数据库", "catalog.js"),
+}
+TLS = ssl.create_default_context()
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def read(host, path, loopback, types, origin=False):
+    conn = HTTPSConnection(host, timeout=7, context=TLS)
+    try:
+        if loopback:
+            sock = socket.create_connection(("127.0.0.1", 443), timeout=7)
+            conn.sock = TLS.wrap_socket(sock, server_hostname=host)
+        headers = {"Origin": ORIGIN} if origin else {}
+        conn.request("GET", path, headers=headers)
+        response = conn.getresponse()
+        require(response.status == 200, f"{path} HTTP {response.status}")
+        require(response.headers.get_content_type() in types, f"{path} unexpected type")
+        if origin:
+            allowed = response.headers.get_all("Access-Control-Allow-Origin")
+            require(allowed == [ORIGIN] or (path == "/api/usage/daily" and allowed == ["*"]),
+                    f"{path} CORS")
+        limit = 128 * 1024 if origin else 4 * 1024 * 1024
+        raw = response.read(limit + 1)
+        require(0 < len(raw) <= limit and response.length in (None, 0), f"{path} size")
+        return raw.decode("utf-8-sig")
+    finally:
+        conn.close()
+
+
+def check_health(key, body):
+    require(isinstance(body, dict), "health format")
+    if key == "bet":
+        require(body.get("ok") is True and all(
+            body["model_status"][model]["status"] == "ready"
+            for model in ("mwcnt_bet", "swcnt_bet", "mwcnt_resistivity")
+        ), "BET models unavailable")
+    elif key == "tem":
+        require(body["data"]["status"] == "ok" and body["data"]["model"]["loaded"] is True,
+                "TEM model unavailable")
+    else:
+        require(body.get("status") == "ok", "unhealthy")
+
+
+def check_page(host, path, title, script, loopback):
+    html = read(host, path, loopback, {"text/html"})
+    require(re.search(r"<title>[^<]*" + re.escape(title), html) and "</html>" in html.lower(),
+            "wrong or incomplete document")
+    if script:
+        sources = re.findall(r"""<script\b[^>]*\bsrc=["']([^"']+)""", html)
+        base = "https://" + host + path
+        candidates = [urlsplit(urljoin(base, src)) for src in sources]
+        asset = next((u for u in candidates if u.netloc == host and u.scheme == "https"
+                      and u.path.startswith(urljoin(path, script)) and u.path.endswith((".js", ".mjs"))), None)
+        require(asset, "missing entry script")
+        target = asset.path + ("?" + asset.query if asset.query else "")
+        read(host, target, loopback, {"text/javascript", "application/javascript"})
+    return html
+
+
+def check(key, loopback):
+    if key == "portal":
+        page = check_page("zuestian.github.io", "/Cnanotools/", "CNT Lab", "app.js", False)
+        require(set(re.findall('data-service="([^"]+)"', page)) == set(SITES), "portal inventory")
+        check_page("zuestian.github.io", "/Cnanotools/vision/", "视觉问答", "app.mjs", False)
+        return
+    prefix, title, script = SITES[key]
+    host = (prefix + "." if prefix else "") + DOMAIN
+    body = json.loads(read(host, "/health", loopback, {"application/json"}, origin=True))
+    check_health(key, body)
+    if key == "vision":
+        data = json.loads(read(host, "/api/usage/daily", loopback, {"application/json"}, origin=True))
+        today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
+        require(data["date"] == data["today"] == today and set(data["counts"]) == set(SITES)
+                and all(type(n) is int and n >= 0 for n in data["counts"].values()), "usage data")
+    else:
+        html = check_page(host, "/", title, script, loopback)
+        if key == "xrd":
+            require("Worker" in html and "XRDML" in html, "missing XRD engine")
+        if key == "furnace":
+            catalog = json.loads(read(host, "/datasets.json", loopback, {"application/json"}))
+            require(isinstance(catalog, list) and catalog, "empty catalog")
+            require(any(entry.get("path") == "/oc-furnace-report-plain-v6/" for entry in catalog),
+                    "missing furnace report")
+            read(host, "/oc-furnace-report-plain-v6/", loopback, {"text/html"})
+
+
+def probe(key, loopback):
+    start = time.monotonic()
+    for attempt in range(2):
+        try:
+            check(key, loopback)
+            return True, f"OK {key} {time.monotonic()-start:.2f}s attempts={attempt+1}"
+        except (OSError, HTTPException, ValueError, TypeError, KeyError, AttributeError) as exc:
+            # Never log a response body, visitor data, or client credentials.
+            reason = str(exc) if type(exc) is ValueError else type(exc).__name__
+            if not attempt:
+                time.sleep(1)
+    return False, f"FAIL {key} {reason}"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--loopback", action="store_true")
+    parser.add_argument("--only", choices=list(SITES) + ["portal"], action="append")
+    args = parser.parse_args()
+    keys = args.only or list(SITES) + ([] if args.loopback else ["portal"])
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda k: probe(k, args.loopback), keys))
+    for _, line in results:
+        print(line)
+    return int(not all(passed for passed, _ in results))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

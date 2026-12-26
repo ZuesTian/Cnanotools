@@ -57,3 +57,18 @@ class UsageTests(unittest.TestCase):
         self.assertEqual(client.get("/api/usage/daily?date=2026-02-30").status_code, 400)
         self.assertEqual(client.get("/api/usage/daily").headers["Access-Control-Allow-Origin"], "*")
         self.assertEqual(sum(self.summary()["counts"].values()), 0)
+
+    def test_missing_store_reports_retryable_error_without_resetting_coverage(self):
+        db = self.directory / "daily.sqlite3"
+        db.rename(db.with_suffix(".old"))
+        for result in (self.use(), self.app.test_client().get("/api/usage/daily")):
+            self.assertEqual(result.status_code, 503)
+            self.assertEqual(result.json, {"error": "storage_unavailable"})
+            self.assertEqual(result.headers["Retry-After"], "5")
+        self.assertFalse(db.exists())
+
+    def test_queued_write_crossing_midnight_is_not_counted(self):
+        later = self.time + timedelta(minutes=1)
+        clock = iter([self.time, self.time, later])
+        self.app = create_app(self.directory, clock=lambda: next(clock))
+        self.assertEqual(self.use().status_code, 409)

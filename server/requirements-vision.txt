@@ -1,0 +1,2 @@
+# The server already supplies Flask and Gunicorn in the science-tools environment.
+Pillow==12.3.0

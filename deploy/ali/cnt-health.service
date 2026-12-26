@@ -1,0 +1,15 @@
+[Unit]
+Description=Check CNT HTTPS, resources, model readiness and daily counts
+After=network-online.target caddy.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+ExecStart=/opt/science-tools/.venv/bin/python -I -B /usr/local/libexec/cnt-health.py --loopback
+TimeoutStartSec=100
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=128M

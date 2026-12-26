@@ -6,6 +6,7 @@ import unittest
 import urllib.error
 from pathlib import Path
 from unittest.mock import patch
+from PIL import Image
 
 from server.vision_api import create_app, normalize_payload
 
@@ -13,10 +14,16 @@ ORIGIN = {"Origin": "https://zuestian.github.io"}
 FAKE_KEY = "sk-" + "unit_test_only_" * 3
 
 
+def image_url(size=(2, 2), fmt="png"):
+    buf = BytesIO()
+    Image.new("RGB", size).save(buf, format=fmt)
+    return "data:image/" + fmt + ";base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 def payload():
     return {"max_tokens": 1000000, "stream": True, "messages": [
         {"role": "user", "content": [{"type": "text", "text": "标定：200 px = 10 µm"},
-            {"type": "image_url", "image_url": {"url": "data:image/png;base64," + base64.b64encode(b"\x89PNG\r\n\x1a\n").decode()}}]},
+            {"type": "image_url", "image_url": {"url": image_url()}}]},
         {"role": "user", "content": "请描述分布"}]}
 
 
@@ -91,6 +98,43 @@ class GatewayTests(unittest.TestCase):
         response = client.post("/api/chat", json=payload(), headers=ORIGIN)
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response.json["code"], "rate_limit")
+
+    def test_validate_images_before_reserving_quota(self):
+        with patch.dict(os.environ, {"VISION_DAILY_LIMIT": "1"}):
+            client = self.app().test_client()
+        for url in [image_url((8193, 1)), image_url().replace("image/png", "image/jpeg"),
+                    "data:image/png;base64,iVBORw0KGgo=", image_url()[:-32], 42]:
+            body = payload()
+            body["messages"][0]["content"][1]["image_url"]["url"] = url
+            self.assertEqual(client.post("/api/chat", json=body, headers=ORIGIN).status_code, 400)
+        for fmt in ["png", "jpeg", "webp"]:
+            body = payload()
+            body["messages"][0]["content"][1]["image_url"]["url"] = image_url((8192, 2), fmt)
+            normalize_payload(body)
+        self.assertEqual(client.post("/api/chat", json=body, headers=ORIGIN).status_code, 200)
+        self.assertEqual(len(self.calls), 1)
+
+    def test_interrupted_and_overloaded_streams(self):
+        def upstream(*args):
+            return BytesIO(b'data: {"choices":[{"delta":{"content":"test"},"finish_reason":"error"}]}\n\ndata: [DONE]\n\n')
+        client = create_app(self.key_file, self.directory / "s", open_stream=upstream).test_client()
+        headers = {**ORIGIN, "Accept": "text/event-stream"}
+        with client.post("/api/chat", json=payload(), headers=headers) as first:
+            with client.post("/api/chat", json=payload(), headers=headers) as second:
+                self.assertEqual(client.post("/api/chat", json=payload(), headers=headers).status_code, 429)
+                self.assertIn("upstream_error", second.get_data(as_text=True))
+            self.assertEqual(first.status_code, 200)
+        with client.post("/api/chat", json=payload(), headers=headers) as last:
+            self.assertEqual(last.status_code, 200)
+
+    def test_missing_quota_fails_closed_without_recreating_database(self):
+        client = self.app().test_client()
+        path = self.directory / "state" / "quota.sqlite3"
+        path.rename(path.with_suffix(".old"))
+        self.assertEqual(client.get("/health").status_code, 503)
+        self.assertEqual(client.post("/api/chat", json=payload(), headers=ORIGIN).status_code, 503)
+        self.assertFalse(path.exists())
+        self.assertFalse(self.calls)
 
     def test_daily_limit_persists_across_service_recreation(self):
         with patch.dict(os.environ, {"VISION_DAILY_LIMIT": "1"}):

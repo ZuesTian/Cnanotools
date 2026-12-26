@@ -34,7 +34,11 @@ def create_app(state_dir=None, clock=None):
     now = clock or (lambda: datetime.now(BEIJING))
     directory = Path(state_dir or os.environ.get("STATE_DIRECTORY", "/var/lib/cnt-usage"))
     directory.mkdir(parents=True, exist_ok=True)
-    db = directory / "daily.sqlite3"
+    db = (directory / "daily.sqlite3").absolute()
+
+    @app.errorhandler(sqlite3.Error)
+    def storage_error(_error):
+        return jsonify(error="storage_unavailable"), 503, {"Retry-After": "5"}
 
     with closing(sqlite3.connect(db)) as conn, conn:
         conn.execute("PRAGMA journal_mode=WAL")
@@ -75,11 +79,15 @@ def create_app(state_dir=None, clock=None):
                 return "", 400
         except ValueError:
             return "", 400
-        day = now().date().isoformat()
-        if request.form.get("day") != day:
+        day = request.form.get("day")
+        if day != now().date().isoformat():
             return "", 409
         key = hashlib.sha256(f"{day}/{tool}/{visitor}".encode("ascii")).digest()
-        with closing(sqlite3.connect(db, timeout=5)) as conn, conn:
+        with closing(sqlite3.connect(db.as_uri() + "?mode=rw", uri=True, timeout=2)) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            # A request waiting for the writer may have crossed Beijing midnight.
+            if day != now().date().isoformat():
+                return "", 409
             conn.execute("DELETE FROM seen WHERE day < ?", (day,))
             inserted = conn.execute("INSERT OR IGNORE INTO seen VALUES (?,?,?)", (day, tool, key)).rowcount
             if inserted:
@@ -100,8 +108,11 @@ def create_app(state_dir=None, clock=None):
             date.fromisoformat(requested)
         except ValueError:
             return jsonify(error="invalid_date"), 400
-        with closing(sqlite3.connect(db)) as conn:
-            start = conn.execute("SELECT started FROM coverage WHERE id=1").fetchone()[0]
+        with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True, timeout=2)) as conn:
+            row = conn.execute("SELECT started FROM coverage WHERE id=1").fetchone()
+            if row is None:
+                return storage_error(None)
+            start = row[0]
             covered = start[:10] <= requested <= today
             counts = None
             if covered:
