@@ -1,4 +1,4 @@
-import { getImageTransform, viewportToImagePoint, imageToViewportPoint } from "./core.mjs?v=20260911-neutral";
+import { getImageTransform, viewportToImagePoint, imageToViewportPoint } from "./core.mjs?v=20261227-q3";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const copyPoints = (points) => points.map((point) => ({ ...point }));
@@ -52,7 +52,7 @@ export class ImageViewer {
 
   setPoints(points) { this.points = copyPoints(points); this.draw(); }
   setMeasuring(value) { this.measuring = value; this.hover = null; this.updateCursor(); this.draw(); }
-  updateCursor() { this.canvas.style.cursor = this.measuring && !this.space ? "crosshair" : this.drag ? "grabbing" : "grab"; }
+  updateCursor() { this.canvas.style.cursor = (this.measuring || this.traces?.mode) && !this.space ? "crosshair" : this.drag ? "grabbing" : "grab"; }
 
   resize() {
     const { width, height } = this.viewport;
@@ -101,7 +101,8 @@ export class ImageViewer {
         this.points.push(point);
       }
     }
-    this.drag = { id: event.pointerId, endpoint, start: local, pan: { ...this.pan }, previous };
+    this.drag = { id: event.pointerId, endpoint, start: local, pan: { ...this.pan }, previous,
+      tracing: !this.measuring && this.traces?.mode && !this.space && point };
     if (endpoint >= 0) {
       this.activeEndpoint = endpoint;
       this.hover = this.points[endpoint];
@@ -123,6 +124,10 @@ export class ImageViewer {
         this.hover = point;
         this.onPoints(copyPoints(this.points));
       } else {
+        if (this.drag.tracing) {
+          if (Math.hypot(local.x-this.drag.start.x, local.y-this.drag.start.y) < 5) return;
+          this.drag.tracing = null;
+        }
         this.fitted = false;
         this.pan = { x: this.drag.pan.x + local.x - this.drag.start.x, y: this.drag.pan.y + local.y - this.drag.start.y };
       }
@@ -136,8 +141,10 @@ export class ImageViewer {
       this.points = this.drag.previous;
       this.onPoints(copyPoints(this.points));
     }
+    const tracing = this.drag.tracing;
     this.drag = null;
     if (this.canvas.hasPointerCapture(event.pointerId)) this.canvas.releasePointerCapture(event.pointerId);
+    if (!cancel && tracing && this.enabled) this.traces.addPoint(tracing);
     this.updateCursor(); this.draw();
   }
 
@@ -202,6 +209,7 @@ export class ImageViewer {
     ctx.imageSmoothingEnabled = this.scale < 1;
     ctx.drawImage(this.image, transform.x, transform.y, this.size.width * this.scale, this.size.height * this.scale);
     ctx.restore();
+    if (!this.measuring) this.traces?.draw(ctx, transform, this.hover);
     const points = this.points.map((point) => imageToViewportPoint(point, transform));
     const provisional = this.measuring && points.length === 1 && this.hover;
     const end = points[1] || (provisional && imageToViewportPoint(this.hover, transform));
@@ -220,7 +228,7 @@ export class ImageViewer {
       ctx.strokeStyle = "#071412"; ctx.lineWidth = 3; ctx.stroke();
       this.drawTag(index === 0 ? "A" : "B", point.x + 12, point.y + 12);
     });
-    if (this.measuring && this.hover) this.drawMagnifier(this.hover);
+    if ((this.measuring || this.traces?.mode) && this.hover && !this.drag) this.drawMagnifier(this.hover);
     this.onView(this.scale);
   }
 }

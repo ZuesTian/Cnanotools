@@ -103,7 +103,7 @@
         <p class="sr-only" id="savedNote" role="status"></p>
         <div class="tool-grid">
           <section class="tool-group" id="image-tools" aria-label="图像与结构">
-            <article class="tool-card" data-service="vision" data-mode="云端分析" data-keywords="AI 助手 识图 长度 宽度 管径 标定 对话">
+            <article class="tool-card" data-service="vision" data-mode="云端分析" data-keywords="人工测量 折线 量测 AI 助手 识图 长度 宽度 管径 标定 对话">
               <div class="card-heading">
                 <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#vision"/></svg>
                 <div><h3><a class="tool-link" href="vision/">碳管视觉问答</a></h3>
@@ -111,14 +111,14 @@
                 </div>
               </div>
               <button class="favorite" type="button" aria-label="收藏碳管视觉问答" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
-              <p class="tool-description">上传显微图像，询问碳管分布、团聚和取向，结合标尺估算尺寸。</p>
+              <p class="tool-description">沿管段描线测长、两点测宽，按需附上测量摘要，结合图像提问。</p>
               <div class="card-foot">
                 <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
                 <span class="status-pill checking"><i></i><b>检查中</b></span>
                 <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
               </div>
             </article>
-            <article class="tool-card" data-service="opt" data-mode="云端分析" data-keywords="显微镜 空间 团聚判定 组间对比 ROI">
+            <article class="tool-card" data-service="opt" data-mode="云端分析" data-keywords="取向 触边 置信区间 显微镜 空间 团聚判定 组间对比 ROI">
               <div class="card-heading">
                 <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#opt"/></svg>
                 <div><h3><a class="tool-link" href="https://opt-cnt.47.236.76.214.nip.io/">OptCNT 光学分析</a></h3>
@@ -126,14 +126,14 @@
                 </div>
               </div>
               <button class="favorite" type="button" aria-label="收藏OptCNT 光学分析" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
-              <p class="tool-description">提取碳管骨架，逐根测量长度，比较不同样品的分散均匀性。</p>
+              <p class="tool-description">提取光学图像骨架，检查触边对象，比较长度、取向和分散均匀性。</p>
               <div class="card-foot">
                 <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
                 <span class="status-pill checking"><i></i><b>检查中</b></span>
                 <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
               </div>
             </article>
-            <article class="tool-card" data-service="tem" data-mode="云端分析" data-keywords="图像 显微镜 标尺 文件夹 直径 统计 CSV">
+            <article class="tool-card" data-service="tem" data-mode="云端分析" data-keywords="视野 质控 筛选 图像 显微镜 标尺 文件夹 直径 统计 CSV">
               <div class="card-heading">
                 <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#tem"/></svg>
                 <div><h3><a class="tool-link" href="https://tem-cnt.47.236.76.214.nip.io/">TEM 透射电镜</a></h3>
@@ -141,7 +141,7 @@
                 </div>
               </div>
               <button class="favorite" type="button" aria-label="收藏TEM 透射电镜" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
-              <p class="tool-description">识别碳管结构，复核管径与壁型，支持批量测量和报告导出。</p>
+              <p class="tool-description">测量管径，定位被排除的记录，比较视野等权统计和筛选敏感性。</p>
               <div class="card-foot">
                 <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
                 <span class="status-pill checking"><i></i><b>检查中</b></span>
@@ -210,7 +210,7 @@
                 <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
               </div>
             </article>
-            <article class="tool-card" data-service="xrd" data-mode="浏览器计算" data-keywords="X射线 XRD 碳材料 Bragg 峰形拟合 CSV">
+            <article class="tool-card" data-service="xrd" data-mode="浏览器计算" data-keywords="Caglioti 标准峰 标定 展宽 X射线 XRD 碳材料 Bragg 峰形拟合 CSV">
               <div class="card-heading">
                 <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#xrd"/></svg>
                 <div><h3><a class="tool-link" href="https://cnt-xrd.47.236.76.214.nip.io/">CNT-XRD 衍射分析</a></h3>
@@ -218,7 +218,7 @@
                 </div>
               </div>
               <button class="favorite" type="button" aria-label="收藏CNT-XRD 衍射分析" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
-              <p class="tool-description">批量拟合衍射峰，估算碳层间距、表观晶畴尺寸和管束直径。</p>
+              <p class="tool-description">用标准峰标定仪器展宽，拟合衍射峰，核查晶畴尺寸和微应变。</p>
               <div class="card-foot">
                 <span class="run-mode"><svg class="icon local" aria-hidden="true"><use href="#i-local"/></svg>浏览器计算</span>
                 <span class="status-pill checking"><i></i><b>检查中</b></span>
@@ -227,7 +227,7 @@
             </article>
           </section>
           <section class="tool-group" id="process-tools" aria-label="性质与生产">
-            <article class="tool-card" data-service="bet" data-mode="云端分析" data-keywords="MWCNT SWCNT 多壁 单壁 快速估算 性能 What-if">
+            <article class="tool-card" data-service="bet" data-mode="云端分析" data-keywords="适用域 内腔 泛化验证 MWCNT SWCNT 多壁 单壁 快速估算 性能 What-if">
               <div class="card-heading">
                 <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#bet"/></svg>
                 <div><h3><a class="tool-link" href="https://47.236.76.214.nip.io/">CNT-BET 性质预测</a></h3>
@@ -235,7 +235,7 @@
                 </div>
               </div>
               <button class="favorite" type="button" aria-label="收藏CNT-BET 性质预测" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
-              <p class="tool-description">按碳管结构或工艺预测比表面积和粉末电阻率，支持反向设计。</p>
+              <p class="tool-description">预测比表面积和粉末电阻率，检查结构贡献、模型适用域与分组误差。</p>
               <div class="card-foot">
                 <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
                 <span class="status-pill checking"><i></i><b>检查中</b></span>

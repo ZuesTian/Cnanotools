@@ -37,6 +37,22 @@ class HealthChecks(unittest.TestCase):
                 suite.check_page(host, "/", title, script, True)
                 self.assertEqual(get.call_args.args[:2], (host, module))
 
+    def test_review_modules_resolve_relative_to_each_deployed_host(self):
+        for host, path, script, chain, final in [
+            ("tem-cnt." + suite.DOMAIN, "/", "static/js/app.js",
+             ['import {setupReview} from "./features/qc-panel.js?v=q1";',
+              'import {makeReview} from "./qc-review.js?v=q1";'], "/static/js/features/qc-review.js?v=q1"),
+            ("zuestian.github.io", "/Cnanotools/vision/", "app.mjs",
+             ['import {installMeasurements} from "./measure.mjs?v=q3";'], "/Cnanotools/vision/measure.mjs?v=q3"),
+        ]:
+            html = f'<title>CNT</title><script src="{script}"></script></html>'
+            with patch.object(suite, "read", side_effect=[html, *chain, "export {}"]) as get:
+                suite.check_page(host, path, "CNT", script, False)
+                self.assertEqual(get.call_args.args[:2], (host, final))
+            with patch.object(suite, "read", side_effect=[html, "export {}"]):
+                with self.assertRaisesRegex(ValueError, "missing"):
+                    suite.check_page(host, path, "CNT", script, False)
+
     def test_missing_or_cross_origin_script_stops_at_html(self):
         for source in ["/wrong.js", "https://example.org/app.js"]:
             html = f'<title>OptCNT</title><script src="{source}"></script></html>'

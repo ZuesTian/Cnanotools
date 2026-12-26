@@ -58,7 +58,7 @@ export function detectImageType(bytes) {
   throw new Error("请选择真实的 PNG、JPG 或 WebP 图像；TIFF 请先转换为 PNG。");
 }
 
-export function buildRequest({ image, imageType, scale, history, question }) {
+export function buildRequest({ image, imageType, scale, history, question, evidence = "" }) {
   if (!image?.dataUrl || !question.trim()) throw new Error("请先选择图像并填写问题。");
   if (history.length > 62) throw new Error("本次对话已达 32 轮，请清空对话后继续。");
   const calibration = scale
@@ -67,7 +67,7 @@ export function buildRequest({ image, imageType, scale, history, question }) {
   return {
     messages: [
       { role: "user", content: [
-        { type: "text", text: `待分析图像：${image.width} × ${image.height} px。用户选择图像类型：${imageType}。${calibration}` },
+        { type: "text", text: `待分析图像：${image.width} × ${image.height} px。用户选择图像类型：${imageType}。${calibration}${evidence}` },
         { type: "image_url", image_url: { url: image.dataUrl, detail: "original" } },
       ] },
       ...history.map(({ role, content }) => ({ role, content })),

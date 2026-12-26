@@ -27,7 +27,9 @@ SITES = {
     "furnace": ("sim-db", "模拟数据库", "catalog.js"),
 }
 TLS = ssl.create_default_context()
-SPECTRUM_SCRIPTS = {
+EXTRA_SCRIPTS = {
+    "opt": ("review.js",),
+    "bet": ("js/evaluation.js", "js/review.js"),
     "grain": ("spectrum-chart.js",),
     "uv": ("spectrum-chart.js", "app.js", "spectral-fit.js", "spectral-ui.js", "transition-reference.js"),
     "raman": ("spectrum-chart.js", "fit-review.js", "transition-reference.js"),
@@ -96,6 +98,17 @@ def check_page(host, path, title, script, loopback, extras=()):
             target = asset.path + ("?" + asset.query if asset.query else "")
             js_types = {"text/javascript", "application/javascript"}
             source = read(host, target, loopback, js_types)
+            if host == "tem-cnt." + DOMAIN and name == "static/js/app.js":
+                module = re.search(r'from "\./features/(qc-panel\.js(?:\?v=[\w.-]+)?)"', source)
+                require(module, "missing TEM QC panel")
+                panel = read(host, "/static/js/features/" + module[1], loopback, js_types)
+                review = re.search(r'from "\./(qc-review\.js(?:\?v=[\w.-]+)?)"', panel)
+                require(review, "missing TEM QC engine")
+                read(host, "/static/js/features/" + review[1], loopback, js_types)
+            if name == "app.mjs" and path.endswith("/vision/"):
+                module = re.search(r'from "\./(measure\.mjs(?:\?v=[\w.-]+)?)"', source)
+                require(module, "missing visual measurement module")
+                read(host, path + module[1], loopback, js_types)
             if host == "sem." + DOMAIN and name == "static/js/app.js":
                 module = re.search(r'from "\./(morphology\.mjs(?:\?v=[\w.-]+)?)"', source)
                 require(module, "missing SEM morphology module")
@@ -123,13 +136,14 @@ def check(key, loopback):
         require(data["date"] == data["today"] == today and set(data["counts"]) == set(SITES)
                 and all(type(n) is int and n >= 0 for n in data["counts"].values()), "usage data")
     else:
-        html = check_page(host, "/", title, script, loopback, SPECTRUM_SCRIPTS.get(key, ()))
+        html = check_page(host, "/", title, script, loopback, EXTRA_SCRIPTS.get(key, ()))
         if key == "raman":
             reference = json.loads(read(host, "/api/kataura", loopback, {"application/json"}))
             require(isinstance(reference.get("transitions"), list) and reference["transitions"],
                     "missing Raman reference")
         if key == "xrd":
             require("Worker" in html and "XRDML" in html, "missing XRD engine")
+            require('id="fitStandard"' in html and 'id="stressRows"' in html, "missing XRD metrology")
         if key == "furnace":
             catalog = json.loads(read(host, "/datasets.json", loopback, {"application/json"}))
             require(isinstance(catalog, list) and catalog, "empty catalog")

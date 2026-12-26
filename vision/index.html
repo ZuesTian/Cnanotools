@@ -11,7 +11,8 @@
   <link rel="icon" href="../assets/cnano-logo.png" />
   <script src="../theme.js?v=20261125"></script>
   <link rel="stylesheet" href="styles.css?v=20261227-ui2" />
-  <script type="module" src="app.mjs?v=20261227-ui2"></script>
+  <link rel="stylesheet" href="measure.css?v=20261227-q3" />
+  <script type="module" src="app.mjs?v=20261227-q3"></script>
   <script defer src="../usage-client.js?v=20261125-usage1"></script>
 </head>
 <body>
@@ -96,12 +97,35 @@
             <button id="applyScale" type="button" class="primary" disabled>应用标定</button>
           </div>
         </details>
+        <details id="tracePanel" class="trace-panel">
+          <summary>手动量测与复核 <small id="traceCount">导入后可用</small></summary>
+          <p id="traceQuality"></p>
+          <div class="trace-actions">
+            <button id="traceLength" type="button" aria-pressed="false">折线测长</button>
+            <button id="traceWidth" type="button" aria-pressed="false">两点测宽</button>
+            <button id="traceUndo" type="button">撤一点</button>
+            <button id="traceFinish" class="primary" type="button">保存折线</button>
+            <button id="traceCancel" type="button">取消</button>
+          </div>
+          <p id="traceHint" role="status"></p>
+          <div id="traceRecords" hidden>
+            <div id="traceStats"></div>
+            <ol id="traceList" aria-label="已保存的人工测量"></ol>
+            <label class="trace-opt"><input id="traceShare" type="checkbox" /> 随问题附上人工测量摘要</label>
+            <p>默认仅在本机测量。发送时使用原图，不上传标注图。切换摘要或修改已分享的测量会清空旧对话。</p>
+            <div class="trace-actions">
+              <button id="traceJson" type="button">测量 JSON</button>
+              <button id="traceCsv" type="button">测量 CSV</button>
+              <button id="tracePng" type="button">标注图 PNG</button>
+            </div>
+          </div>
+        </details>
       </fieldset>
     </section>
     <section class="chat-panel panel" aria-labelledby="chat-heading">
       <div class="panel-heading">
         <h2 id="chat-heading"><svg aria-hidden="true"><use href="#spark"/></svg>视觉问答</h2>
-        <button id="clearChat" type="button" disabled><svg aria-hidden="true"><use href="#delete"/></svg>清空对话</button>
+        <div class="chat-history-actions"><button id="saveChat" type="button" disabled>导出问答</button><button id="clearChat" type="button" disabled><svg aria-hidden="true"><use href="#delete"/></svg>清空对话</button></div>
       </div>
       <div id="messages" class="messages" role="log" aria-label="问答记录" aria-live="polite" aria-relevant="additions text">
         <div id="chatEmpty" class="chat-empty">
@@ -149,6 +173,7 @@
     <ol>
       <li><strong>导入一张显微图像</strong><p>选择文件、拖放或用 Ctrl / ⌘ + V 粘贴。可指定 TEM、SEM 或光学显微镜。更换图像会清除标定和对话。</p></li>
       <li><strong>需要估算尺寸时，展开「尺寸标定」</strong><p>滚轮放大图像，点选标尺两端，输入标尺实际长度，选择 nm 或 µm，核对换算后应用。无可靠标尺时只能比较相对尺寸。</p><p>按 A 或 B 选端点，方向键移动 1 px，按住 Shift 移动 10 px。按住空格拖动平移，Esc 取消点选。</p></li>
+      <li><strong>在「手动量测与复核」中记录尺寸</strong><p>沿可见管段点选折线，按 Enter 保存。测宽时垂直于管轴点选两侧边缘。青线表示投影长度，橙线表示表观宽度。宽度不足 4 px 时优先复核。标注图中的编号对应导出记录，图像最长边限制为 4096 px。</p><p>勾选共享后，问题会附上测量摘要。更改共享内容会清空旧对话。</p></li>
       <li><strong>选择快捷问题或直接输入</strong><p>按 Ctrl / ⌘ + Enter 发送，可以继续追问、复制回答或停止等待。更改图像类型或已应用的标定会清空旧对话。</p></li>
     </ol>
   </dialog>

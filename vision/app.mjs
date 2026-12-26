@@ -1,5 +1,6 @@
-import { MAX_BYTES, QUESTIONS, getScale, scaleMatches, measurePixelDistance, detectImageType, buildRequest, requestAnswer } from "./core.mjs?v=20261227";
-import { ImageViewer } from "./viewer.mjs?v=20261125";
+import { MAX_BYTES, QUESTIONS, getScale, scaleMatches, measurePixelDistance, detectImageType, buildRequest, requestAnswer } from "./core.mjs?v=20261227-q3";
+import { ImageViewer } from "./viewer.mjs?v=20261227-q3";
+import { installMeasurements, saveFile } from "./measure.mjs?v=20261227-q3";
 
 const $ = (id) => document.getElementById(id);
 let image = null;
@@ -19,10 +20,19 @@ const viewer = new ImageViewer($("imageCanvas"), {
   onView(scale) { $("zoomValue").textContent = `${Math.round(scale * 100)}%`; },
 });
 
+const traces = installMeasurements(viewer, () => ({
+  image, scale: appliedScale, scalePoints: appliedPoints, pending: hasScaleChanges(),
+  busy: Boolean(activeRequest) || loadingImage,
+}), sync, () => {
+  if (history.length) clearChat("人工量测摘要已改变，已清空上一轮对话。");
+  else sync();
+}, feedback);
+
 function readDraftScale() {
   const scale = getScale($("scalePixels").value, $("scaleLength").value, $("scaleUnit").value);
   if (scale && scale.pixels < 1) throw new Error("标尺跨度应至少为 1 个原图像素，请放大图像后重新选择。");
   if (scale && image && scale.pixels > Math.hypot(image.width, image.height) + 1e-6) throw new Error("标尺像素长度大于图像对角线，请检查输入。");
+  if (scale && !Number.isFinite(scale.perPixel * 2e6)) throw new Error("换算倍率过大，请核对单位和标尺。");
   return scale;
 }
 
@@ -46,7 +56,8 @@ function imageError(message = "") {
 function sync() {
   const busy = Boolean(activeRequest) || loadingImage;
   const scaleChanged = hasScaleChanges();
-  $("sendQuestion").disabled = busy || scaleChanged || !image || !$("question").value.trim();
+  const tracing = Boolean(traces.mode);
+  $("sendQuestion").disabled = busy || tracing || scaleChanged || !image || !$("question").value.trim();
   $("sendLabel").textContent = activeRequest ? "正在分析…" : "发送问题";
   $("stopRequest").hidden = !activeRequest;
   $("removeImage").disabled = busy || !image;
@@ -55,15 +66,15 @@ function sync() {
   $("chooseImage").disabled = busy;
   $("imageFile").disabled = busy;
   $("sampleFields").disabled = busy;
-  for (const id of ["scalePixels", "scaleLength", "scaleUnit"]) $(id).disabled = !image;
-  $("pickScale").disabled = busy || !image;
+  for (const id of ["scalePixels", "scaleLength", "scaleUnit"]) $(id).disabled = busy || tracing || !image;
+  $("pickScale").disabled = busy || tracing || !image;
   $("pickScale").textContent = pickingScale ? "重新点选两端" : appliedPoints.length ? "重新标定" : "点选标尺两端";
   $("pickScale").setAttribute("aria-pressed", String(pickingScale));
   $("cancelScale").hidden = !scaleChanged;
-  $("clearScale").disabled = busy || (!appliedScale && !scaleChanged);
+  $("clearScale").disabled = busy || tracing || (!appliedScale && !scaleChanged);
   let draft;
   try { draft = readDraftScale(); } catch { draft = null; }
-  $("applyScale").disabled = busy || !image || !draft || (pickingScale && scalePoints.length !== 2);
+  $("applyScale").disabled = busy || tracing || !image || !draft || (pickingScale && scalePoints.length !== 2);
   $("scaleState").textContent = scaleChanged ? "待应用" : appliedScale ? "已生效" : "未标定";
   $("scaleState").dataset.state = scaleChanged ? "draft" : appliedScale ? "applied" : "empty";
   viewer.enabled = !busy;
@@ -72,12 +83,15 @@ function sync() {
   $("viewerStatus").textContent = pickingScale ? "标定模式 · 拖动 A / B 微调" : appliedScale ? `已标定 · ${appliedScale.length} ${appliedScale.unit}` : "浏览模式 · 滚轮缩放 / 拖动平移";
   $("dropZone").classList.toggle("picking-scale", pickingScale);
   $("clearChat").disabled = busy || !history.length;
+  $("saveChat").disabled = busy || scaleChanged || tracing || !history.length;
+  traces.update();
+  if (tracing) $("viewerStatus").textContent = traces.mode === "length" ? "折线测长 · 点选路径" : "两点测宽 · 垂直管轴";
   $("question").disabled = busy;
   document.querySelectorAll("[data-question]").forEach((button) => {
     button.disabled = busy;
     button.setAttribute("aria-pressed", String($("question").value === QUESTIONS[button.dataset.question]));
   });
-  $("sendHint").textContent = loadingImage ? "正在读取图像…" : activeRequest ? "等待回答…" : scaleChanged ? "请应用或取消标定修改" : !image ? "请先导入图像" : "Ctrl / ⌘ + Enter 发送";
+  $("sendHint").textContent = loadingImage ? "正在读取图像…" : activeRequest ? "等待回答…" : tracing ? "请先保存或取消量测" : scaleChanged ? "请应用或取消标定修改" : !image ? "请先导入图像" : traces.evidence() ? "将附人工量测摘要" : "Ctrl / ⌘ + Enter 发送";
 }
 
 function updatePickerNote() {
@@ -161,6 +175,7 @@ async function loadImage(file) {
     document.dispatchEvent(new Event("cnt-data-imported"));
     if (image) $("imageType").value = "未指定";
     image = { dataUrl, width: decoded.naturalWidth, height: decoded.naturalHeight };
+    traces.reset();
     viewer.setImage(decoded);
     $("uploadEmpty").hidden = true;
     $("imageInfo").textContent = `${file.name || "粘贴图像"} · ${image.width} × ${image.height} px`;
@@ -249,6 +264,7 @@ document.addEventListener("paste", (event) => {
 });
 $("removeImage").addEventListener("click", () => {
   image = null;
+  traces.reset();
   imageError();
   $("imageType").value = "未指定";
   $("calibration").open = false;
@@ -259,6 +275,15 @@ $("removeImage").addEventListener("click", () => {
   updateScaleNote(); clearChat("已移除图像和对应对话。");
 });
 $("clearChat").addEventListener("click", () => clearChat("对话已清空，当前图像与标定已保留。"));
+$("saveChat").addEventListener("click", () => {
+  const meta = ["碳管视觉问答 · 单图记录", "图像类型：" + $("imageType").value,
+    image.width + " × " + image.height + " px",
+    appliedScale ? appliedScale.pixels + " px = " + appliedScale.length + " " + appliedScale.unit : "未标定",
+    traces.evidence() || "未附人工量测摘要", "视觉估算需结合原图与标尺复核。"];
+  saveFile("\ufeff" + meta.join("\n") + "\n\n" + history.map(m =>
+    (m.role === "user" ? "提问" : "视觉助手") + "\n" + m.content).join("\n\n"),
+    "text/plain;charset=utf-8","CNT-conversation.txt");
+});
 for (const id of ["scalePixels", "scaleLength", "scaleUnit"]) {
   $(id).addEventListener("input", () => {
     if (id === "scalePixels") { pickingScale = false; scalePoints = []; viewer.setPoints([]); viewer.setMeasuring(false); }
@@ -279,13 +304,14 @@ $("stopRequest").addEventListener("click", () => activeRequest?.abort());
 $("questionForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (activeRequest || loadingImage) return;
+  if (traces.mode) { feedback("请先保存或取消当前量测。", true); return; }
   if (hasScaleChanges()) { feedback("标定修改尚未生效，请点击“应用标定”或取消修改后再发送。", true); return; }
   feedback();
   const question = $("question").value.trim();
   if (!image || !question) { feedback("请先选择图像并填写问题。", true); return; }
   let payload;
   try {
-    payload = buildRequest({ image, imageType: $("imageType").value, scale: appliedScale, history, question });
+    payload = buildRequest({ image, imageType: $("imageType").value, scale: appliedScale, history, question, evidence: traces.evidence() });
   } catch (error) { feedback(error.message, true); return; }
   const userMessage = appendMessage("user", question);
   const pending = appendMessage("assistant", "正在读取图像并分析，请稍候…", true);

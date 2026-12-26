@@ -1,0 +1,16 @@
+.trace-panel { color:var(--ink); font-size:14px; }
+.trace-panel summary { cursor:pointer; }
+.trace-panel summary::after { content:"＋"; color:var(--blue); margin-left:auto; font-size:18px; }
+.trace-panel[open] summary::after { content:"−"; }
+.trace-panel p { color:var(--muted); font-size:13px; line-height:1.65; margin:4px 0 14px; }
+.trace-actions, .chat-history-actions, .trace-opt { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+.trace-actions { margin-block:8px 12px; }
+.trace-actions button { min-height:38px; padding:0 10px; border:1px solid var(--line); }
+.trace-actions button[aria-pressed=true] { color:var(--blue); background:var(--tint); border-color:var(--blue); }
+.trace-panel input[type=checkbox] { width:16px; height:16px; margin:0; accent-color:var(--blue); }
+#traceStats { background:var(--soft); color:var(--blue); border-radius:10px; padding:10px 14px; font-weight:600; line-height:1.9; overflow-wrap:anywhere; }
+#traceList { max-height:180px; overflow:auto; padding:0; margin:4px 0 16px; }
+#traceList li { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); gap:8px; font-variant-numeric:tabular-nums; font-size:13px; }
+#traceList button { min-height:36px; white-space:nowrap; }
+@container (width < 480px) { .trace-actions button { padding-inline:7px; } }
+@media(max-width:480px){.chat-history-actions{gap:0}.chat-history-actions button{font-size:12px; padding-inline:5px;} .trace-panel summary small{font-size:11px} }
