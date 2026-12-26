@@ -1,0 +1,12 @@
+.sds-ref { margin-block: 16px 4px; color: var(--ink); border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 0 15px; font-size: 13px; }
+.sds-ref summary { padding: 13px 0; font-weight: 650; color: var(--ink); cursor: pointer; }
+.sds-ref summary span { display: inline-block; color: var(--muted); margin-left: 6px; font-weight: 400; font-size: 12px; }
+.sds-ref .sds-indices { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; color: var(--muted); }
+.sds-ref .sds-indices label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.sds-ref .sds-indices input { width: 72px; min-height: 38px; font-variant-numeric: tabular-nums; }
+.sds-ref .sds-error { color: var(--danger); }
+.sds-ref .sds-prediction { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); margin-top: 12px; }
+.sds-ref .sds-prediction > div { display: grid; gap: 4px; padding: 12px; border-radius: 8px; color: var(--ink-soft); background: var(--surface); font-variant-numeric: tabular-nums; }
+.sds-ref .sds-prediction b { color: var(--accent); }
+.sds-ref p { margin: 12px 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.sds-ref p a { display: inline; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; }

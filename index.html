@@ -165,7 +165,7 @@
             </article>
           </section>
           <section class="tool-group" id="spectrum-tools" aria-label="粒度与光谱">
-            <article class="tool-card" data-service="grain" data-mode="云端分析" data-keywords="粒径 伪沃伊特 高斯 多峰拟合 CSV">
+            <article class="tool-card" data-service="grain" data-mode="云端分析" data-keywords="粒径 伪沃伊特 高斯 多峰拟合 CSV Bootstrap AICc BIC D10 D50 D90 Span 解卷积 置信区间">
               <div class="card-heading">
                 <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#grain"/></svg>
                 <div><h3><a class="tool-link" href="https://grain-peak.47.236.76.214.nip.io/">GrainPeak 粒度分峰</a></h3>
@@ -173,29 +173,29 @@
                 </div>
               </div>
               <button class="favorite" type="button" aria-label="收藏GrainPeak 粒度分峰" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
-              <p class="tool-description">拟合粒度分布中的多个峰，比较峰位、峰宽和各峰面积占比。</p>
+              <p class="tool-description">自动比较峰数和峰型，筛查弱峰，查看粒径分位数和峰参数置信区间。</p>
               <div class="card-foot">
                 <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
                 <span class="status-pill checking"><i></i><b>检查中</b></span>
                 <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
               </div>
             </article>
-            <article class="tool-card" data-service="uv" data-mode="浏览器计算" data-keywords="吸光度 波长 UV 光谱 批量 积分">
+            <article class="tool-card" data-service="uv" data-mode="浏览器计算" data-keywords="吸光度 波长 UV 光谱 批量 积分 SWCNT NIR S11 S22 M11 基线 AsLS arPLS Voigt 红移 蓝移 BIC">
               <div class="card-heading">
                 <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#uv"/></svg>
-                <div><h3><a class="tool-link" href="https://uv-spectrum.47.236.76.214.nip.io/">UV–Vis 光谱积分</a></h3>
+                <div><h3><a class="tool-link" href="https://uv-spectrum.47.236.76.214.nip.io/">UV–Vis–NIR 光谱分析</a></h3>
                   <p class="tool-type" lang="en"><span class="tool-index">06</span>UV–VIS SPECTRUM</p>
                 </div>
               </div>
-              <button class="favorite" type="button" aria-label="收藏UV–Vis 光谱积分" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
-              <p class="tool-description">叠加紫外可见光谱，拖选区间，扣除线性基线并计算峰面积比。</p>
+              <button class="favorite" type="button" aria-label="收藏UV–Vis–NIR 光谱分析" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">扣除基线，自动寻峰与多峰拟合，比较吸收带、峰位移动和光谱相似度。</p>
               <div class="card-foot">
                 <span class="run-mode"><svg class="icon local" aria-hidden="true"><use href="#i-local"/></svg>浏览器计算</span>
                 <span class="status-pill checking"><i></i><b>检查中</b></span>
                 <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
               </div>
             </article>
-            <article class="tool-card" data-service="raman" data-mode="云端分析" data-keywords="拉曼光谱 金属性 半导体 G/D 峰编辑">
+            <article class="tool-card" data-service="raman" data-mode="云端分析" data-keywords="拉曼光谱 金属性 半导体 G/D 峰编辑 自动选模 BIC 残差 不确定度 Kataura 共振 手性">
               <div class="card-heading">
                 <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#raman"/></svg>
                 <div><h3><a class="tool-link" href="https://raman.47.236.76.214.nip.io/">RamanFit Pro 拉曼</a></h3>
@@ -203,7 +203,7 @@
                 </div>
               </div>
               <button class="favorite" type="button" aria-label="收藏RamanFit Pro 拉曼" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
-              <p class="tool-description">拟合 RBM、D 带和 G 带，估算管径，查看候选手性和碳管类型。</p>
+              <p class="tool-description">拟合 RBM、D 和 G 带，检查残差与参数误差，按激光能量筛查手性候选。</p>
               <div class="card-foot">
                 <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
                 <span class="status-pill checking"><i></i><b>检查中</b></span>
