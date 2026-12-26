@@ -4,69 +4,154 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#f3f5f0" />
+  <meta name="theme-color" content="#f2f5fa" />
   <meta name="description" content="碳管视觉助手：分析显微图像中的碳管分布、长度与宽度。" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://cnt-vision.47.236.76.214.nip.io; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <title>碳管视觉问答 · CNT Lab</title>
   <link rel="icon" href="../assets/cnano-logo.png" />
   <script src="../theme.js?v=20261125"></script>
-  <link rel="stylesheet" href="../theme.css?v=20261125" />
-  <link rel="stylesheet" href="styles.css?v=20261125" />
-  <script type="module" src="app.mjs?v=20261227"></script>
+  <link rel="stylesheet" href="styles.css?v=20261227-ui2" />
+  <script type="module" src="app.mjs?v=20261227-ui2"></script>
   <script defer src="../usage-client.js?v=20261125-usage1"></script>
 </head>
 <body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="eye" viewBox="0 0 32 32"><path d="M3 10V5a2 2 0 0 1 2-2h5m12 0h5a2 2 0 0 1 2 2v5m0 12v5a2 2 0 0 1-2 2h-5m-12 0H5a2 2 0 0 1-2-2v-5M5 16q11-15 22 0-11 15-22 0Z"/><circle cx="16" cy="16" r="3" fill="currentColor"/></symbol>
+    <symbol id="delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.7"/><path d="m4 18 5-5 3 3 5-6 4 4"/></symbol>
+    <symbol id="ruler" viewBox="0 0 24 24"><path d="m2 15 13-13 7 7-13 13zM6 11l3 3m1-7 2 2m1-5 3 3"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4c1.1 6.1 2.9 8 9 9-6.1 1.1-7.9 2.9-9 9-1.1-6.1-2.9-7.9-9-9 6.1-1.1 7.9-2.9 9-9ZM19 2v6m-3-3h6"/></symbol>
+  </svg>
   <header class="topbar">
-    <a class="brand" href="../"><img src="../assets/cnano-logo.png" alt="天奈科技" /><span>CNT LAB <small>视觉问答</small></span></a>
-    <nav aria-label="页面导航"><a class="back-link" href="../">返回 CNT LAB</a><button class="theme-toggle" type="button" data-theme-toggle><span data-theme-icon aria-hidden="true">☾</span><span data-theme-label>深色</span></button></nav>
+    <div class="shell">
+      <h1><span class="brand-icon"><svg aria-hidden="true"><use href="#eye"/></svg></span><span>碳管视觉助手<small>CNT LAB &nbsp;/&nbsp; VISION</small></span></h1>
+      <nav aria-label="页面导航">
+        <a class="back-link" href="../" aria-label="返回 CNT LAB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>返回 CNT LAB</span></a>
+        <button id="guideButton" type="button" aria-label="使用指南" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12.5 12 14m0 3v.1"/></svg><span>使用指南</span></button>
+        <button class="theme-toggle" type="button" data-theme-toggle>
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9 9 0 0 1 9.7 3.2a9 9 0 1 0 11.1 11.1Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          <span data-theme-label>深色</span>
+        </button>
+      </nav>
+    </div>
   </header>
-  <main class="workspace">
-    <div class="page-heading"><div><p class="eyebrow">CNT VISION / 图像理解</p><h1>让碳管图像，回答你的问题。</h1><p class="subtitle">上传显微图像，询问分布、长度与宽度。</p></div></div>
-    <div class="work-grid">
-      <section class="image-panel panel" aria-labelledby="image-heading">
-        <div class="panel-heading"><h2 id="image-heading"><span class="step">01</span> 样品图像</h2><button id="removeImage" class="text-button" type="button" disabled>移除图像</button></div>
+  <main class="workspace shell">
+    <section id="imagePanel" class="image-panel panel" aria-labelledby="image-heading">
+      <div class="panel-heading">
+        <h2 id="image-heading"><svg aria-hidden="true"><use href="#image"/></svg>样品图像</h2>
+        <span class="empty-status">等待导入</span>
+        <div class="image-actions">
+          <button id="replaceImage" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-4-4M20 16H4l4 4"/></svg>更换</button>
+          <button id="removeImage" type="button" disabled><svg aria-hidden="true"><use href="#delete"/></svg>移除</button>
+        </div>
+      </div>
+      <div id="dropZone" class="image-stage">
+        <div id="uploadEmpty" class="upload-empty">
+          <div class="stage-copy">
+            <p class="overline"><span></span>TEM &nbsp; / &nbsp; SEM &nbsp; / &nbsp; OPTICAL</p>
+            <h3>导入显微图像</h3>
+            <p>拖入文件，或按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴</p>
+            <button id="chooseImage" type="button" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>选择图像</button>
+          </div>
+          <p class="file-hint">PNG / JPG / WebP<span>最大 12 MB，每边 ≤ 8192 px</span></p>
+        </div>
+        <canvas id="imageCanvas" tabindex="0" role="img" aria-label="碳管图像及标尺。滚轮缩放，拖动平移。标定时点选或拖动端点，A/B 键选端点，方向键微调，空格加拖动平移。" aria-describedby="viewerHint pickScaleNote" hidden>请使用支持 Canvas 的浏览器，或手动填写原图标尺像素长度。</canvas>
+      </div>
+      <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+      <p id="imageError" role="alert" class="feedback" data-error="true" hidden></p>
+      <div class="preview-tools">
+        <div class="image-caption"><span id="imageInfo" role="status">尚未选择图像</span><span id="viewerStatus" hidden></span></div>
         <div class="viewer-toolbar" aria-label="图像显示控制">
-          <div class="zoom-controls"><button id="zoomOut" type="button" aria-label="缩小图像" disabled>−</button><output id="zoomValue" aria-label="图像缩放比例">—</output><button id="zoomIn" type="button" aria-label="放大图像" disabled>＋</button><button id="fitImage" type="button" disabled>适应</button><button id="actualSize" type="button" disabled>1:1</button></div>
+          <div class="zoom-controls">
+            <button id="zoomOut" type="button" aria-label="缩小图像" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <output id="zoomValue" aria-label="图像缩放比例">—</output>
+            <button id="zoomIn" type="button" aria-label="放大图像" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+            <button id="fitImage" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg>适应</button>
+            <button id="actualSize" type="button" disabled>1:1</button>
+          </div>
           <label class="enhance-control"><input id="enhanceImage" type="checkbox" disabled />增强对比</label>
         </div>
-        <div id="dropZone" class="image-stage">
-          <div id="uploadEmpty" class="upload-empty">
-            <svg class="upload-icon" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="7" width="38" height="34" rx="5" stroke="currentColor" stroke-width="1.5"/><path d="M9 34l10-11 7 7 6-6 7 10M31 15h6m-3-3v6" stroke="currentColor" stroke-width="1.5"/></svg>
-            <h3>把显微图像放在这里</h3><p>拖入文件，或按 Ctrl / ⌘ + V 粘贴图片</p>
-            <button id="chooseImage" type="button" class="primary">选择图像</button>
-            <p class="file-hint">PNG / JPG / WebP · 最大 12 MB · 每边不超过 8192 px</p>
+        <p id="viewerHint">增强仅影响预览。标定时按住空格拖动图像。</p>
+      </div>
+      <fieldset id="sampleFields" class="sample-fields">
+        <legend class="sr-only">图像与标尺</legend>
+        <label class="type-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>图像类型<select id="imageType"><option value="未指定">自动判断</option><option value="TEM">TEM 透射电镜</option><option value="SEM">SEM 扫描电镜</option><option value="光学显微镜">光学显微镜</option></select></label>
+        <details id="calibration">
+          <summary><svg aria-hidden="true"><use href="#ruler"/></svg>尺寸标定 <small>可选</small><span id="scaleState" class="scale-state">未标定</span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="scale-picker-actions">
+            <button id="pickScale" type="button" class="secondary" aria-pressed="false" aria-describedby="pickScaleNote" disabled>点选标尺两端</button>
+            <button id="cancelScale" type="button" hidden>取消修改</button><button id="clearScale" type="button" disabled>清除标定</button>
           </div>
-          <canvas id="imageCanvas" tabindex="0" role="img" aria-label="碳管图像及标尺。滚轮缩放，拖动平移；标定模式可选择或拖动端点，A/B 键选端点，方向键微调，空格加拖动平移。" aria-describedby="viewerHint pickScaleNote" hidden>请使用支持 Canvas 的浏览器，或手动填写原图标尺像素长度。</canvas>
-          <div id="viewerStatus" class="viewer-status" hidden>浏览图像</div>
+          <p id="pickScaleNote" role="status">先放大标尺，再点选两端。也可手动输入原图像素长度。</p>
+          <div class="scale-row">
+            <label>原图长度 (px)<input id="scalePixels" type="number" min="0" step="any" placeholder="点选或输入" inputmode="decimal" /></label>
+            <span class="equals">=</span>
+            <label>实际长度<input id="scaleLength" type="number" min="0" step="any" placeholder="例如 10" inputmode="decimal" /></label>
+            <label>单位<select id="scaleUnit"><option value="">选择</option><option value="nm">nm</option><option value="µm">µm</option></select></label>
+          </div>
+          <div class="calibration-result">
+            <div><strong id="scaleEquation">未设置标尺</strong><p id="scaleNote">填入标尺上的数值，并选择对应单位。</p></div>
+            <button id="applyScale" type="button" class="primary" disabled>应用标定</button>
+          </div>
+        </details>
+      </fieldset>
+    </section>
+    <section class="chat-panel panel" aria-labelledby="chat-heading">
+      <div class="panel-heading">
+        <h2 id="chat-heading"><svg aria-hidden="true"><use href="#spark"/></svg>视觉问答</h2>
+        <button id="clearChat" type="button" disabled><svg aria-hidden="true"><use href="#delete"/></svg>清空对话</button>
+      </div>
+      <div id="messages" class="messages" role="log" aria-label="问答记录" aria-live="polite" aria-relevant="additions text">
+        <div id="chatEmpty" class="chat-empty">
+          <div class="prompt-title"><h3>快捷提问</h3><span>选择后可编辑</span></div>
+          <div class="question-chips">
+            <button type="button" data-question="distribution">
+              <svg class="diagram" viewBox="0 0 56 48" aria-hidden="true">
+                <path d="M8 29C13 9 23 41 33 21S48 13 49 17M12 13q8-11 17 1t15 13M12 34q8-6 15 2t21-4"/>
+                <circle cx="13" cy="22" r="2"/><circle cx="24" cy="27" r="2"/><circle cx="33" cy="21" r="2"/><circle cx="20" cy="8" r="2"/><circle cx="40" cy="37" r="2"/>
+              </svg>
+              <span><strong>分布与取向</strong>观察分布均匀性、团聚和缠结</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+            <button type="button" data-question="length">
+              <svg class="diagram" viewBox="0 0 56 48" aria-hidden="true">
+                <path d="M9 28C21 29 23 8 46 11M9 32c13 1 18-21 37-17M9 39h38M9 36v6m38-6v6"/><path stroke-dasharray="2 4" d="M47 19v14"/><circle cx="9" cy="30" r="3"/><circle cx="47" cy="13" r="3"/>
+              </svg>
+              <span><strong>长度估算</strong>区分可追踪管段与截断部分</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+            <button type="button" data-question="width">
+              <svg class="diagram" viewBox="0 0 56 48" aria-hidden="true">
+                <ellipse cx="17" cy="30" rx="8" ry="10" transform="rotate(-30 17 30)"/><path d="m12 21 22-12q12-4 13 12l-1 4-23 13M31 17l8 13m-10-8 2-5 5 1m-2 11 5 1 1-5"/><ellipse cx="17" cy="30" rx="4" ry="6" transform="rotate(-30 17 30)"/>
+              </svg>
+              <span><strong>管径与束宽</strong>辨别单管、管束和团聚体的宽度</span><svg aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+          </div>
         </div>
-        <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
-        <div class="image-caption"><span id="imageInfo" role="status">尚未选择图像</span><span>保留原图分辨率</span></div>
-        <p id="viewerHint" class="viewer-hint">滚轮缩放 · 拖动平移 · 标定时空格 + 拖动平移。增强对比仅改变显示，不修改上传原图。</p>
-        <fieldset id="sampleFields" class="sample-fields">
-          <legend>图像与标尺</legend>
-          <label>图像类型<select id="imageType"><option value="未指定">自动判断</option><option value="TEM">TEM 透射电镜</option><option value="SEM">SEM 扫描电镜</option><option value="光学显微镜">光学显微镜</option></select></label>
-          <div class="scale-heading"><span>尺寸标定 <small>可选</small></span><span id="scaleState" class="scale-state">未标定</span></div>
-          <div class="scale-picker-actions"><button id="pickScale" type="button" class="secondary" aria-pressed="false" aria-describedby="pickScaleNote" disabled>点选标尺两端</button><button id="cancelScale" type="button" class="text-button" hidden>取消修改</button><button id="clearScale" type="button" class="text-button" disabled>清除标定</button></div>
-          <p id="pickScaleNote" class="field-note scale-picker-note" role="status">先放大标尺，再点选两端；完成后填写实际长度和单位，点击“应用标定”。</p>
-          <div class="scale-row"><label>原图像素长度<input id="scalePixels" type="number" min="0" step="any" placeholder="点两端自动填写" inputmode="decimal" /></label><span class="equals">=</span><label>标尺实际长度<input id="scaleLength" type="number" min="0" step="any" placeholder="例如 10" inputmode="decimal" /></label><label class="unit-label">单位<select id="scaleUnit"><option value="">选择</option><option value="nm">nm</option><option value="µm">µm</option></select></label></div>
-          <div class="calibration-result"><strong id="scaleEquation">未设置标尺</strong><p id="scaleNote">例如图中标尺为 10 µm：填入 10，并明确选择 µm。</p></div>
-          <button id="applyScale" type="button" class="primary apply-scale" disabled>应用标定</button>
-        </fieldset>
-      </section>
-      <section class="chat-panel panel" aria-labelledby="chat-heading">
-        <div class="panel-heading"><h2 id="chat-heading"><span class="step">02</span> 视觉问答</h2><button id="clearChat" type="button" class="text-button" disabled>清空对话</button></div>
-        <div id="messages" class="messages" role="log" aria-label="问答记录" aria-live="polite" aria-relevant="additions text">
-          <div id="chatEmpty" class="chat-empty"><span class="assistant-mark" aria-hidden="true">V</span><h3>从你关心的结构开始</h3><p>哪里团聚？长度是否均匀？看到的是单管，还是管束？</p><div class="question-chips"><button type="button" data-question="distribution"><strong>分布</strong><span>均匀性、团聚与取向 ↗</span></button><button type="button" data-question="length"><strong>长度</strong><span>可见长度与截断情况 ↗</span></button><button type="button" data-question="width"><strong>宽度</strong><span>单管管径与管束宽度 ↗</span></button></div></div>
-        </div>
-        <div class="composer-wrap">
-          <p id="feedback" class="feedback" role="status" hidden></p>
-          <form id="questionForm"><label class="sr-only" for="question">向模型提问</label><textarea id="question" rows="3" maxlength="6000" placeholder="例如：这张图中的碳管分布均匀吗？请估算可辨认碳管的长度和宽度，并说明依据。"></textarea><div class="composer-actions"><span id="sendHint">先选择一张图像</span><button id="stopRequest" class="secondary" type="button" hidden>停止</button><button id="sendQuestion" class="primary" type="submit" disabled>发送问题 ↑</button></div></form>
-          <p class="disclosure">点击发送后，图像、标尺信息和本轮对话经门户转交第三方视觉服务；门户不保存图像或对话。视觉估算不等同于逐根测量，精确统计请使用 <a href="https://tem-cnt.47.236.76.214.nip.io/">TEM</a> / <a href="https://sem.47.236.76.214.nip.io/">SEM 分析台</a>。</p>
-        </div>
-      </section>
-    </div>
-    <footer><span>CNT LAB · VISION WORKSPACE</span><span>先观察，再测量。</span></footer>
+      </div>
+      <div class="composer-wrap">
+        <p id="feedback" class="feedback" role="status" hidden></p>
+        <form id="questionForm">
+          <label class="sr-only" for="question">输入图像问题</label>
+          <textarea id="question" rows="3" maxlength="6000" placeholder="输入问题，例如图中哪些区域有明显团聚？"></textarea>
+          <div class="composer-actions">
+            <span id="sendHint">请先导入图像</span><button id="stopRequest" class="secondary" type="button" hidden>停止</button>
+            <button id="sendQuestion" class="primary" type="submit" disabled><span id="sendLabel">发送问题</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4 22 12 3 20l3-8-3-8Zm3 8h15"/></svg></button>
+          </div>
+        </form>
+        <p class="disclosure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5zM8.5 12l2 2 5-5"/></svg>发送后，图像、标尺和对话将转交第三方视觉服务。门户不持久保存图像或对话。</p>
+      </div>
+    </section>
   </main>
+  <footer class="shell"><p>视觉估算仅供参考。逐根测量或管径统计请使用</p><a href="https://tem-cnt.47.236.76.214.nip.io/">TEM 分析台<svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="https://sem.47.236.76.214.nip.io/">SEM 分析台<svg aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="panel-heading"><h2 id="guideTitle">使用指南</h2><button id="closeGuide" type="button" aria-label="关闭指南" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+    <ol>
+      <li><strong>导入一张显微图像</strong><p>选择文件、拖放或用 Ctrl / ⌘ + V 粘贴。可指定 TEM、SEM 或光学显微镜。更换图像会清除标定和对话。</p></li>
+      <li><strong>需要估算尺寸时，展开「尺寸标定」</strong><p>滚轮放大图像，点选标尺两端，输入标尺实际长度，选择 nm 或 µm，核对换算后应用。无可靠标尺时只能比较相对尺寸。</p><p>按 A 或 B 选端点，方向键移动 1 px，按住 Shift 移动 10 px。按住空格拖动平移，Esc 取消点选。</p></li>
+      <li><strong>选择快捷问题或直接输入</strong><p>按 Ctrl / ⌘ + Enter 发送，可以继续追问、复制回答或停止等待。更改图像类型或已应用的标定会清空旧对话。</p></li>
+    </ol>
+  </dialog>
   <noscript>请启用 JavaScript 以选择图像并使用视觉问答。</noscript>
 </body>
 </html>

@@ -38,16 +38,24 @@ function feedback(message = "", error = false) {
   $("feedback").dataset.error = String(error);
 }
 
+function imageError(message = "") {
+  $("imageError").textContent = message;
+  $("imageError").hidden = !message;
+}
+
 function sync() {
   const busy = Boolean(activeRequest) || loadingImage;
   const scaleChanged = hasScaleChanges();
   $("sendQuestion").disabled = busy || scaleChanged || !image || !$("question").value.trim();
-  $("sendQuestion").textContent = activeRequest ? "正在分析…" : "发送问题 ↑";
+  $("sendLabel").textContent = activeRequest ? "正在分析…" : "发送问题";
   $("stopRequest").hidden = !activeRequest;
   $("removeImage").disabled = busy || !image;
+  $("replaceImage").disabled = busy;
+  $("imagePanel").classList.toggle("loaded", Boolean(image));
   $("chooseImage").disabled = busy;
   $("imageFile").disabled = busy;
   $("sampleFields").disabled = busy;
+  for (const id of ["scalePixels", "scaleLength", "scaleUnit"]) $(id).disabled = !image;
   $("pickScale").disabled = busy || !image;
   $("pickScale").textContent = pickingScale ? "重新点选两端" : appliedPoints.length ? "重新标定" : "点选标尺两端";
   $("pickScale").setAttribute("aria-pressed", String(pickingScale));
@@ -65,8 +73,11 @@ function sync() {
   $("dropZone").classList.toggle("picking-scale", pickingScale);
   $("clearChat").disabled = busy || !history.length;
   $("question").disabled = busy;
-  document.querySelectorAll("[data-question]").forEach((button) => { button.disabled = busy; });
-  $("sendHint").textContent = loadingImage ? "正在读取图像…" : activeRequest ? "图像已发送，等待模型回答" : scaleChanged ? "请应用或取消标定修改" : !image ? "先选择一张图像" : "Ctrl / ⌘ + Enter 发送";
+  document.querySelectorAll("[data-question]").forEach((button) => {
+    button.disabled = busy;
+    button.setAttribute("aria-pressed", String($("question").value === QUESTIONS[button.dataset.question]));
+  });
+  $("sendHint").textContent = loadingImage ? "正在读取图像…" : activeRequest ? "等待回答…" : scaleChanged ? "请应用或取消标定修改" : !image ? "请先导入图像" : "Ctrl / ⌘ + Enter 发送";
 }
 
 function updatePickerNote() {
@@ -128,11 +139,12 @@ function appendMessage(role, content, pending = false) {
 
 async function loadImage(file) {
   if (!file || activeRequest || loadingImage) return;
+  imageError();
   feedback();
-  if (file.size > MAX_BYTES) { feedback("图像超过 12 MB，请先导出较小的 PNG / JPG / WebP。", true); return; }
   loadingImage = true;
   sync();
   try {
+    if (file.size > MAX_BYTES) throw new Error("图像超过 12 MB，请先导出较小的 PNG / JPG / WebP。");
     const mime = detectImageType(new Uint8Array(await file.slice(0, 12).arrayBuffer()));
     const dataUrl = await new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -147,6 +159,7 @@ async function loadImage(file) {
       throw new Error("图像每边必须在 1–8192 px 之间，请调整图像尺寸后重试。");
     }
     document.dispatchEvent(new Event("cnt-data-imported"));
+    if (image) $("imageType").value = "未指定";
     image = { dataUrl, width: decoded.naturalWidth, height: decoded.naturalHeight };
     viewer.setImage(decoded);
     $("uploadEmpty").hidden = true;
@@ -154,11 +167,10 @@ async function loadImage(file) {
     $("scalePixels").value = "";
     $("scaleLength").value = "";
     $("scaleUnit").value = "";
-    $("imageType").value = "未指定";
     resetScalePicker();
     updateScaleNote();
-    clearChat("图像已就绪，可选择快捷问题或直接输入。");
-  } catch (error) { feedback(error.message, true); }
+    clearChat();
+  } catch (error) { imageError(error.message); }
   finally { loadingImage = false; $("imageFile").value = ""; sync(); }
 }
 
@@ -170,7 +182,10 @@ function updateScaleNote() {
   } catch (error) { $("scaleEquation").textContent = "标定信息未完整"; $("scaleNote").textContent = error.message; }
 }
 
+$("guideButton").addEventListener("click", () => $("guide").showModal());
+$("closeGuide").addEventListener("click", () => $("guide").close());
 $("chooseImage").addEventListener("click", () => $("imageFile").click());
+$("replaceImage").addEventListener("click", () => $("imageFile").click());
 $("pickScale").addEventListener("click", () => {
   if (!image || activeRequest || loadingImage) return;
   pickingScale = true; scalePoints = [];
@@ -182,7 +197,7 @@ $("pickScale").addEventListener("click", () => {
 });
 $("cancelScale").addEventListener("click", cancelScalePicker);
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && pickingScale) { event.preventDefault(); cancelScalePicker(); $("pickScale").focus(); }
+  if (event.key === "Escape" && pickingScale && !$("guide").open) { event.preventDefault(); cancelScalePicker(); $("pickScale").focus(); }
 });
 $("applyScale").addEventListener("click", () => {
   if (!image || activeRequest || loadingImage) return;
@@ -219,7 +234,7 @@ $("dropZone").addEventListener("dragover", (event) => { event.preventDefault(); 
 $("dropZone").addEventListener("dragleave", () => $("dropZone").classList.remove("dragging"));
 $("dropZone").addEventListener("drop", (event) => {
   event.preventDefault(); $("dropZone").classList.remove("dragging");
-  if (event.dataTransfer.files.length !== 1) { feedback("每轮分析一张图像，请只拖入一个文件。", true); return; }
+  if (event.dataTransfer.files.length !== 1) { imageError("每轮分析一张图像，请只拖入一个文件。"); return; }
   loadImage(event.dataTransfer.files[0]);
 });
 // Prevent the browser from navigating away if a file lands outside the image panel.
@@ -229,11 +244,14 @@ document.addEventListener("paste", (event) => {
   const files = Array.from(event.clipboardData?.files || []);
   if (!files.length) return;
   event.preventDefault();
-  if (files.length > 1) { feedback("每轮分析一张图像，请一次粘贴一张。", true); return; }
+  if (files.length > 1) { imageError("每轮分析一张图像，请一次粘贴一张。"); return; }
   loadImage(files[0]);
 });
 $("removeImage").addEventListener("click", () => {
   image = null;
+  imageError();
+  $("imageType").value = "未指定";
+  $("calibration").open = false;
   viewer.setImage(null); $("uploadEmpty").hidden = false; $("zoomValue").textContent = "—";
   $("imageInfo").textContent = "尚未选择图像";
   $("scalePixels").value = ""; $("scaleLength").value = ""; $("scaleUnit").value = "";

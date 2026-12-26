@@ -14,7 +14,8 @@ themes = spectra + ["OptCNT/web", "cnt-bet-workbench", "sim-db/public",
 pairs = [(portal / "theme.js", workspace / root / "theme.js") for root in themes]
 pairs.extend((portal / "usage-client.js", workspace / root / "usage-client.js")
              for root in [*themes, "cnt-production-analysis/web_app/frontend/public"])
-pairs.extend((portal / "shared/spectrum-theme.css", workspace / root / "spectrum-theme.css") for root in spectra)
+pairs.extend((portal / "shared" / name, workspace / root / name)
+             for root in spectra for name in ("spectrum-theme.css", "spectrum-chart.js", "paste.css"))
 pairs.extend((p, workspace / "sem-cnt/frontend/static/css" / p.name)
              for p in (workspace / "tem-cnt-workbench/static/css").glob("*.css"))
 for source, destination in pairs:
