@@ -193,7 +193,8 @@ function updateScaleNote() {
   try {
     const scale = readDraftScale();
     $("scaleEquation").textContent = scale ? `${Number(scale.pixels.toFixed(3))} px = ${scale.length} ${scale.unit}` : "未设置标尺";
-    $("scaleNote").textContent = scale ? `1 px = ${Number(scale.perPixel.toPrecision(6))} ${scale.unit} = ${Number((scale.perPixel * (scale.unit === "µm" ? 1000 : 1)).toPrecision(6))} nm。${hasScaleChanges() ? "点击“应用标定”后生效。" : "此换算将发送给模型。"}` : "例如图中标尺为 10 µm：填入 10，并明确选择 µm。";
+    const nm = scale?.unit === "µm" ? ` = ${Number((scale.perPixel * 1000).toPrecision(6))} nm` : "";
+    $("scaleNote").textContent = scale ? `1 px = ${Number(scale.perPixel.toPrecision(6))} ${scale.unit}${nm}。${hasScaleChanges() ? "点击“应用标定”后生效。" : "此换算将发送给模型。"}` : "例如图中标尺为 10 µm：填入 10，并明确选择 µm。";
   } catch (error) { $("scaleEquation").textContent = "标定信息未完整"; $("scaleNote").textContent = error.message; }
 }
 
