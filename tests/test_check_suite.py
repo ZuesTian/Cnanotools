@@ -17,11 +17,25 @@ class HealthChecks(unittest.TestCase):
     def test_failed_dependency_is_not_healthy(self):
         for name, payload in [
             ("vision", {"status": "unavailable"}),
+            ("sem", {"status": "ok", "modes": ["classic"]}),
             ("tem", {"data": {"status": "ok", "model": {"loaded": False}}}),
             ("bet", {"ok": True, "model_status": {"mwcnt_bet": {"status": "error"}}}),
         ]:
             with self.assertRaises(ValueError):
                 suite.check_health(name, payload)
+
+    def test_workbench_lazy_chunks_are_loaded_from_the_correct_host(self):
+        for key, source, module in [
+            ("sem", 'import {build} from "./morphology.mjs?v=2";', "/static/js/morphology.mjs?v=2"),
+            ("production", 'import("./ProcessView-a_b-1.js")', "/assets/ProcessView-a_b-1.js"),
+        ]:
+            prefix, title, script = suite.SITES[key]
+            host = prefix + "." + suite.DOMAIN
+            path = script if script.endswith(".js") else script + "test.js"
+            html = f'<title>{title}</title><script src="/{path}"></script></html>'
+            with patch.object(suite, "read", side_effect=[html, source, "export {}"]) as get:
+                suite.check_page(host, "/", title, script, True)
+                self.assertEqual(get.call_args.args[:2], (host, module))
 
     def test_missing_or_cross_origin_script_stops_at_html(self):
         for source in ["/wrong.js", "https://example.org/app.js"]:

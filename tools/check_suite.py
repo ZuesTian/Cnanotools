@@ -72,6 +72,9 @@ def check_health(key, body):
     elif key == "tem":
         require(body["data"]["status"] == "ok" and body["data"]["model"]["loaded"] is True,
                 "TEM model unavailable")
+    elif key == "sem":
+        require(body.get("status") == "ok" and {"classic", "skeleton"} <= set(body.get("modes", [])),
+                "SEM analysis modes unavailable")
     else:
         require(body.get("status") == "ok", "unhealthy")
 
@@ -91,7 +94,16 @@ def check_page(host, path, title, script, loopback, extras=()):
                           and u.path.endswith((".js", ".mjs"))), None)
             require(asset, "missing entry script " + name)
             target = asset.path + ("?" + asset.query if asset.query else "")
-            read(host, target, loopback, {"text/javascript", "application/javascript"})
+            js_types = {"text/javascript", "application/javascript"}
+            source = read(host, target, loopback, js_types)
+            if host == "sem." + DOMAIN and name == "static/js/app.js":
+                module = re.search(r'from "\./(morphology\.mjs(?:\?v=[\w.-]+)?)"', source)
+                require(module, "missing SEM morphology module")
+                read(host, "/static/js/" + module[1], loopback, js_types)
+            if host == "cnt-analysis." + DOMAIN and name == "assets/index-":
+                chunk = re.search(r'ProcessView-[\w-]+\.js', source)
+                require(chunk, "missing process monitor view")
+                read(host, "/assets/" + chunk[0], loopback, js_types)
     return html
 
 

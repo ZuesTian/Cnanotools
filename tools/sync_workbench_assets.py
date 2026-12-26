@@ -19,8 +19,6 @@ pairs.extend((portal / "shared" / name, workspace / root / name)
 pairs.extend((portal / "shared" / name, workspace / root / name)
              for root in ("UV/web", "Peakfit-CntRaman/web")
              for name in ("transition-reference.js", "transition-reference.css"))
-pairs.extend((p, workspace / "sem-cnt/frontend/static/css" / p.name)
-             for p in (workspace / "tem-cnt-workbench/static/css").glob("*.css"))
 for source, destination in pairs:
     content = source.read_text(encoding="utf-8")
     if destination.exists() and destination.read_text(encoding="utf-8") == content:
