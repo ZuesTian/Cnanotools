@@ -31,6 +31,12 @@ class HealthChecks(unittest.TestCase):
                     suite.check_page("local.test", "/", "OptCNT", "app.js", True)
                 self.assertEqual(read.call_count, 1)
 
+    def test_missing_analysis_bundle_is_detected_even_when_the_shell_loads(self):
+        html = '<title>UV Spectrum</title><script src="core.js?v=1"></script></html>'
+        with patch.object(suite, "read", side_effect=[html, "const core = true"]):
+            with self.assertRaisesRegex(ValueError, "spectral-fit"):
+                suite.check_page("local.test", "/", "UV Spectrum", "core.js", True, ("spectral-fit.js",))
+
     @patch.object(suite.time, "sleep")
     def test_retry_is_bounded_and_one_failure_does_not_hide_others(self, _sleep):
         with patch.object(suite, "check", side_effect=[TimeoutError(), None]) as check:

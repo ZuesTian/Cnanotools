@@ -27,6 +27,11 @@ SITES = {
     "furnace": ("sim-db", "模拟数据库", "catalog.js"),
 }
 TLS = ssl.create_default_context()
+SPECTRUM_SCRIPTS = {
+    "grain": ("spectrum-chart.js",),
+    "uv": ("spectrum-chart.js", "app.js", "spectral-fit.js", "spectral-ui.js", "transition-reference.js"),
+    "raman": ("spectrum-chart.js", "fit-review.js", "transition-reference.js"),
+}
 
 
 def require(condition, message):
@@ -71,7 +76,7 @@ def check_health(key, body):
         require(body.get("status") == "ok", "unhealthy")
 
 
-def check_page(host, path, title, script, loopback):
+def check_page(host, path, title, script, loopback, extras=()):
     html = read(host, path, loopback, {"text/html"})
     require(re.search(r"<title>[^<]*" + re.escape(title), html) and "</html>" in html.lower(),
             "wrong or incomplete document")
@@ -79,11 +84,14 @@ def check_page(host, path, title, script, loopback):
         sources = re.findall(r"""<script\b[^>]*\bsrc=["']([^"']+)""", html)
         base = "https://" + host + path
         candidates = [urlsplit(urljoin(base, src)) for src in sources]
-        asset = next((u for u in candidates if u.netloc == host and u.scheme == "https"
-                      and u.path.startswith(urljoin(path, script)) and u.path.endswith((".js", ".mjs"))), None)
-        require(asset, "missing entry script")
-        target = asset.path + ("?" + asset.query if asset.query else "")
-        read(host, target, loopback, {"text/javascript", "application/javascript"})
+        for name in (script, *extras):
+            expected = urljoin(path, name)
+            asset = next((u for u in candidates if u.netloc == host and u.scheme == "https"
+                          and (u.path == expected or (name.endswith("-") and u.path.startswith(expected)))
+                          and u.path.endswith((".js", ".mjs"))), None)
+            require(asset, "missing entry script " + name)
+            target = asset.path + ("?" + asset.query if asset.query else "")
+            read(host, target, loopback, {"text/javascript", "application/javascript"})
     return html
 
 
@@ -103,7 +111,11 @@ def check(key, loopback):
         require(data["date"] == data["today"] == today and set(data["counts"]) == set(SITES)
                 and all(type(n) is int and n >= 0 for n in data["counts"].values()), "usage data")
     else:
-        html = check_page(host, "/", title, script, loopback)
+        html = check_page(host, "/", title, script, loopback, SPECTRUM_SCRIPTS.get(key, ()))
+        if key == "raman":
+            reference = json.loads(read(host, "/api/kataura", loopback, {"application/json"}))
+            require(isinstance(reference.get("transitions"), list) and reference["transitions"],
+                    "missing Raman reference")
         if key == "xrd":
             require("Worker" in html and "XRDML" in html, "missing XRD engine")
         if key == "furnace":
