@@ -1,4 +1,4 @@
-import { MAX_BYTES, QUESTIONS, getScale, scaleMatches, measurePixelDistance, detectImageType, buildRequest, requestAnswer } from "./core.mjs?v=20261125";
+import { MAX_BYTES, QUESTIONS, getScale, scaleMatches, measurePixelDistance, detectImageType, buildRequest, requestAnswer } from "./core.mjs?v=20261227";
 import { ImageViewer } from "./viewer.mjs?v=20261125";
 
 const $ = (id) => document.getElementById(id);

@@ -18,6 +18,9 @@ test("each portal card probes JSON and distinguishes an unreadable response", as
   assert.ok([...vm.runInContext("Object.values(services)", context)].every(url => new URL(url).pathname === "/health"));
   for (const [response, state] of [
     [Response.json({status: "ok"}), "online"],
+    [Response.json({status: "unavailable"}), "offline"],
+    [Response.json({}), "offline"],
+    [Response.json({error: "bad gateway"}), "offline"],
     [new Response("<html></html>", {headers: {"Content-Type": "text/html"}}), "offline"],
     [new Response("{", {headers: {"Content-Type": "application/json"}}), "offline"],
     [Response.json({status: "unavailable"}, {status: 503}), "offline"],
@@ -26,4 +29,14 @@ test("each portal card probes JSON and distinguishes an unreadable response", as
     context.fetch = async () => { if (!response) throw new TypeError("network"); return response; };
     assert.equal(await vm.runInContext("probe('https://example.test/health')", context), state);
   }
+  const model_status = {mwcnt_bet: {status:"ready"}, swcnt_bet: {status:"ready"},
+    mwcnt_resistivity: {status:"ready"}, swcnt_resistivity: {status:"unsupported"}};
+  assert.equal(context.healthy("bet", {ok:true, model_status}), true);
+  model_status.swcnt_bet.status = "loading";
+  assert.equal(context.healthy("bet", {ok:true, model_status}), false);
+  for (const loaded of [true, false, null]) {
+    assert.equal(context.healthy("tem", {data:{status:"ok", model:{loaded}}}), loaded === true);
+  }
+  context.window.setTimeout = fn => fn();
+  assert.equal(await context.probe("https://example.test/health"), "timeout");
 });

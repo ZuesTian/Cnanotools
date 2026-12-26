@@ -28,11 +28,13 @@
       if (!response.ok) throw Error();
       const data = await response.json();
       if (active !== controller) return;
+      if (data.date !== requested || typeof data.started_at !== "string" ||
+          typeof data.updated_at !== "string" || typeof data.today !== "string") throw Error();
       date.min = data.started_at.slice(0, 10);
       date.max = data.today;
-      if (!data.counts) { status.textContent = "这个日期没有统计记录。统计始于 " + date.min + "。"; return; }
+      if (data.counts === null) { status.textContent = "这个日期没有统计记录。统计始于 " + date.min + "。"; return; }
       for (const [tool, cell] of rows) {
-        if (!Number.isInteger(data.counts[tool])) throw Error();
+        if (!Number.isSafeInteger(data.counts[tool]) || data.counts[tool] < 0) throw Error();
         cell.textContent = String(data.counts[tool]);
       }
       const firstDay = requested === date.min ? "本日从 " + data.started_at.slice(11, 16) + " 起统计。 " : "";

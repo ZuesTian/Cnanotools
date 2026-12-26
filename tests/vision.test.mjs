@@ -7,6 +7,18 @@ import { getScale, getImageTransform, viewportToImagePoint, imageToViewportPoint
 const image = { width: 1024, height: 768, dataUrl: "data:image/png;base64,TEST_ONLY" };
 const input = { image, imageType: "TEM", scale: null, history: [], question: "分布均匀吗？" };
 
+test("streamed answers require a valid completion frame and never accept malformed content", async () => {
+  const ask = text => requestAnswer({payload:buildRequest(input), onText: () => {},
+    fetchImpl: async () => new Response(text, {headers: {"Content-Type":"text/event-stream"}})});
+  const start = 'data: {"content":"样品"}\r\n\r\n';
+  const done = 'data: {"done":true,"truncated":false}\r\n\r\n';
+  assert.equal((await ask(start + done)).content, "样品");
+  for (const frame of [start, 'data: {"content":42}\n\n', 'data: raw-internal-string\n\n',
+                       start + 'data: {"error":"upstream_error"}\n\n']) {
+    await assert.rejects(ask(frame), e => !e.message.includes("raw-internal-string"));
+  }
+});
+
 test("request preserves original image and question without exposing model selection", () => {
   const payload = buildRequest(input);
   assert.deepEqual(Object.keys(payload), ["messages"]);

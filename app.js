@@ -14,18 +14,31 @@ const services = {
   furnace: "https://sim-db.47.236.76.214.nip.io/health",
 };
 
-async function probe(url) {
+const staticServices = new Set(["uv", "xrd", "furnace"]);
+
+function healthy(key, body) {
+  if (key === "tem") return body?.data?.status === "ok" && body.data.model?.loaded === true;
+  if (key === "bet") {
+    // SWCNT resistivity is deliberately unsupported in the current workbench.
+    return body?.ok === true && ["mwcnt_bet", "swcnt_bet", "mwcnt_resistivity"]
+      .every(id => body.model_status?.[id]?.status === "ready");
+  }
+  return body?.status === "ok";
+}
+
+async function probe(url, key) {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 7000);
   try {
-    const response = await fetch(url, { mode: "cors", cache: "no-store", signal: controller.signal });
+    const response = await fetch(url, { mode: "cors", cache: "no-store", credentials: "omit", redirect: "error", signal: controller.signal });
     if (!response.ok) return "offline";
     if (!response.headers.get("content-type")?.includes("application/json")) return "offline";
-    const health = await response.json().catch(() => null);
-    return health && typeof health === "object" && !Array.isArray(health) ? "online" : "offline";
+    const body = await response.json().catch(() => null);
+    if (controller.signal.aborted) return "timeout";
+    return healthy(key, body) ? "online" : "offline";
   } catch {
     // A CORS-blocked response is not evidence that a service is offline.
-    return "unknown";
+    return controller.signal.aborted ? "timeout" : "unknown";
   } finally { window.clearTimeout(timer); }
 }
 
@@ -35,16 +48,27 @@ async function checkServices() {
   button.disabled = true;
   document.getElementById("serviceSummary").textContent = "正在检查接口响应";
   const entries = Object.entries(services);
-  const results = await Promise.all(entries.map(async ([key, url]) => [key, await probe(url)]));
-  const labels = { online: "接口响应", offline: "接口异常", unknown: "待核验" };
-  for (const [key, state] of results) {
-    const pill = document.querySelector(`[data-service="${key}"] .status-pill`);
-    pill.className = `status-pill ${state}`;
-    pill.querySelector("b").textContent = labels[state];
+  const labels = { checking: "检查中", online: "接口正常", offline: "检查异常", unknown: "待核验", timeout: "检查超时" };
+  try {
+    const results = await Promise.all(entries.map(async ([key, url]) => {
+      const pill = document.querySelector(`[data-service="${key}"] .status-pill`);
+      const update = state => {
+        pill.className = `status-pill ${state === "timeout" ? "unknown" : state}`;
+        pill.querySelector("b").textContent = state === "online" && staticServices.has(key) ? "静态站点" : labels[state];
+      };
+      update("checking");
+      const state = await probe(url, key);
+      update(state);
+      return state;
+    }));
+    const online = results.filter(state => state === "online").length;
+    const errors = results.filter(state => state === "offline").length;
+    document.getElementById("serviceSummary").textContent =
+      `${online} / ${entries.length} 项检查通过` + (errors ? ` · ${errors} 项异常` : "") +
+      (online + errors < entries.length ? ` · ${entries.length - online - errors} 项待核验` : "");
+  } finally {
+    button.disabled = false;
   }
-  const online = results.filter(([, state]) => state === "online").length;
-  document.getElementById("serviceSummary").textContent = `${online} / ${entries.length} 项接口已响应`;
-  button.disabled = false;
 }
 
 document.getElementById("refreshServices").addEventListener("click", checkServices);

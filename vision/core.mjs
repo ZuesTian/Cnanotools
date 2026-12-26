@@ -103,28 +103,34 @@ export async function requestAnswer({ payload, signal, fetchImpl = fetch, onText
     const errors = { daily_limit: "今日共享调用次数已用完，请明天再试。", rate_limit: "请求过于频繁，请稍后再试。", busy: "当前分析任务较多，请稍后再试。", invalid_request: "图像或对话超出服务限制，请检查图像或清空长对话后重试。", unavailable: "视觉服务尚未配置完成，请联系管理员。" };
     let code;
     try { code = (await response.json()).code; } catch { /* Use the status-only message. */ }
+    if (code === "storage_unavailable") throw new Error("暂时无法核对调用额度，请稍后重试。");
     throw new Error(errors[code] || apiError(response.status));
   }
   if (response.headers?.get("Content-Type")?.startsWith("text/event-stream")) {
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buffer = "", content = "";
+    let buffer = "", content = "", received = 0;
     try {
       while (true) {
         const part = await reader.read();
         if (part.done) throw new Error("回答连接中断，请重试。");
-        buffer += part.value;
+        received += part.value.length;
+        if (received > 4 * 1024 * 1024) throw new Error("回答过长，请缩小提问范围后重试。");
+        buffer = (buffer + part.value).replace(/\r\n/g, "\n");
         let end;
         while ((end = buffer.indexOf("\n\n")) >= 0) {
           const frame = buffer.slice(0, end);
           buffer = buffer.slice(end + 2);
           if (!frame.startsWith("data: ")) continue;
-          const event = JSON.parse(frame.slice(6));
-          if (event.error) throw new Error("回答连接中断，请重试。");
-          if (event.done) {
+          let event;
+          try { event = JSON.parse(frame.slice(6)); }
+          catch { throw new Error("回答格式异常，请重试。"); }
+          if (!event || event.error) throw new Error("回答连接中断，请重试。");
+          if (event.done === true) {
             if (!content.trim()) throw new Error("模型未返回有效回答。");
             return { content, truncated: event.truncated, imageToken: response.headers.get("X-Image-Token") };
           }
-          content += event.content || "";
+          if (typeof event.content !== "string") throw new Error("回答格式异常，请重试。");
+          content += event.content;
           onText?.(content);
         }
       }
@@ -132,8 +138,8 @@ export async function requestAnswer({ payload, signal, fetchImpl = fetch, onText
   }
   let data;
   try { data = await response.json(); } catch { throw new Error("模型返回的内容无法读取，请重试。"); }
-  const choice = data.choices?.[0];
+  const choice = data?.choices?.[0];
   const content = choice?.message?.content;
-  if (typeof content !== "string" || !content.trim()) throw new Error("模型未返回有效回答，请重试或调整问题。");
+  if (!["stop", "length"].includes(choice?.finish_reason) || typeof content !== "string" || !content.trim()) throw new Error("模型未返回有效回答，请重试或调整问题。");
   return { content, truncated: choice.finish_reason === "length" };
 }
