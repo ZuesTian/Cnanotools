@@ -10,7 +10,7 @@ test("each portal card probes JSON and distinguishes an unreadable response", as
   const refresh = {disabled: true, addEventListener() {}};
   const context = vm.createContext({
     AbortController, window: {setTimeout, clearTimeout},
-    document: {getElementById: () => refresh},
+    document: {getElementById: () => refresh, addEventListener() {}},
   });
   vm.runInContext(source, context);
   assert.equal(cards.length, 11);

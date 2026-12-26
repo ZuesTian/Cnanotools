@@ -3,113 +3,295 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#102d2b" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="CNT Lab 碳管科学工具门户：视觉问答、图像测量、光谱分析、性质预测、生产数据与仿真归档。" />
-  <title>CNT Lab · 碳管科学工具</title>
+  <meta name="theme-color" content="#061427" />
+  <meta name="description" content="天奈工具 CNT Lab，碳纳米管显微图像分析、光谱表征、材料性质预测、生产分析和仿真数据查询。" />
+  <title>天奈工具 · CNT Lab 碳纳米管科研工作台</title>
   <link rel="icon" type="image/png" href="assets/cnano-logo.png" />
+  <link rel="preload" href="vision/nanotube.webp" as="image" />
   <script src="theme.js?v=20261125"></script>
-  <link rel="stylesheet" href="theme.css?v=20261125" />
-  <link rel="stylesheet" href="styles.css?v=20261125-usage1" />
-  <script src="app.js?v=20261227" defer></script>
+  <link rel="stylesheet" href="theme.css?v=20261227-ui2" />
+  <link rel="stylesheet" href="styles.css?v=20261227-ui2" />
+  <script src="app.js?v=20261227-ui2" defer></script>
   <script src="usage-log.js?v=20261227" defer></script>
 </head>
-<body class="portal">
+<body id="top">
   <a class="skip-link" href="#tools">跳到工具列表</a>
-  <header class="site-header shell">
-    <a class="brand" href="#top" aria-label="CNT Lab 首页"><img class="cnano-logo" src="assets/cnano-logo.png" alt="天奈科技 Cnano" /><span class="brand-divider"></span><span><strong>CNT LAB</strong><small>碳管科学工具</small></span></a>
-    <div class="header-actions"><a class="header-link" href="vision/">视觉问答 ↗</a><button class="theme-toggle" type="button" data-theme-toggle><span data-theme-icon aria-hidden="true">☾</span><span data-theme-label>深色</span></button></div>
-  </header>
-  <main id="top">
-    <section class="intro shell">
-      <div class="intro-copy">
-        <p class="eyebrow">CARBON NANOTUBE · DIGITAL WORKBENCH</p>
-        <h1>一处入口，连接<br><em>从图像到工艺。</em></h1>
-        <p class="lede">看清碳管结构，读懂材料数据。<br>连接图像分析、光谱表征、性质预测与生产研究。</p>
-        <a class="vision-shortcut" href="vision/"><span class="shortcut-label">NEW</span> 碳管视觉问答 <span aria-hidden="true">↗</span></a>
-        <div class="intro-meta"><span><strong>11</strong> 工具与数据库</span><span><strong>4</strong> 研究任务分组</span></div>
-      </div>
-      <nav class="cnt-map" aria-label="CNT 研究工具快捷导航">
-        <div class="map-ring ring-outer" aria-hidden="true"></div><div class="map-ring ring-inner" aria-hidden="true"></div>
-        <a class="map-core" href="#tools" aria-label="查看全部 CNT 工具"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><b>CNT</b></a>
-        <a class="map-node node-opt" href="https://opt-cnt.47.236.76.214.nip.io/" aria-label="打开 OptCNT 光学分析">OPT</a>
-        <a class="map-node node-tem" href="https://tem-cnt.47.236.76.214.nip.io/" aria-label="打开 TEM 图像分析">TEM</a>
-        <a class="map-node node-bet" href="https://47.236.76.214.nip.io/" aria-label="打开 CNT-BET 预测工作台">BET</a>
-        <a class="map-node node-vision" href="vision/" aria-label="打开碳管视觉问答">VISION</a>
-        <span class="map-caption caption-image" aria-hidden="true">MICROGRAPH</span><span class="map-caption caption-structure" aria-hidden="true">STRUCTURE</span><span class="map-caption caption-property" aria-hidden="true">PROPERTY</span>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.8 1.2 6.9-6.2-3.3L5.8 21 7 14.1l-5-4.8 6.9-1z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h2v2H3zM9 6h12M3 11h2v2H3zM9 12h12M3 17h2v2H3zM9 18h12"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.1-5.8L3 8m0-5v5h5m4-1v5l3 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6m-6 4a8 8 0 0 0 14 5l4-4m0 6v-6h-6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14.3A9 9 0 0 1 9.7 3.2a9 9 0 1 0 11.1 11.1Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 1 1 0-8ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M1 12h5l3-8 5 16 3-8h6"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12m-9 6h6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-launch" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1 0-10 6.5 6.5 0 0 1 12 1 4.5 4.5 0 1 1 0 9z"/></symbol>
+    <symbol id="i-local" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8m-4-4v4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9m-9 4h4"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="shell">
+      <a class="brand" href="#top" aria-label="天奈工具 CNT Lab 首页">
+        <span class="mark"><img src="assets/cnano-logo.png" alt="天奈科技" /></span>
+        <b>天奈工具</b><span>CNT LAB</span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#top" aria-current="page"><svg class="icon grid" aria-hidden="true"><use href="#i-grid"/></svg>工具总览</a>
+        <a href="#favorites"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg>我的收藏</a>
+        <a href="#usage"><svg class="icon log" aria-hidden="true"><use href="#i-log"/></svg>使用日志</a>
       </nav>
-    </section>
-    <nav class="category-nav shell" aria-label="工具分类"><a href="#image-tools"><span>01</span> 图像与结构 <b>4 项</b></a><a href="#spectrum-tools"><span>02</span> 粒度与光谱 <b>4 项</b></a><a href="#process-tools"><span>03</span> 性质与生产 <b>2 项</b></a><a href="#simulation-tools"><span>04</span> 模拟数据库 <b>1 项</b></a></nav>
-    <div class="tools-section shell" id="tools" tabindex="-1">
-      <div class="tools-intro"><p>按任务选择工作台</p><div class="tools-status"><div class="service-overview"><span id="serviceSummary" role="status">正在检查接口响应</span><button id="refreshServices" type="button">重新检查</button></div><p class="service-note">本次仅检查服务状态或静态站点的健康文件，不运行分析。网络或跨域限制可能导致“待核验”。各工作台独立运行，数据不自动互通。</p></div></div>
-      <div class="tool-controls"><label class="tool-filter">按运行方式筛选 <select id="tool-mode"><option value="">全部工具</option><option>浏览器计算</option><option>云端分析</option><option>授权访问</option><option>只读归档</option></select></label><a class="usage-jump" href="#usage">查看使用日志 ↓</a></div>
-    <section class="tool-group" id="image-tools" aria-labelledby="image-title">
-        <header class="group-heading"><div><p class="eyebrow">IMAGE & STRUCTURE</p><h2 id="image-title">图像与结构</h2></div><p>先观察分布，再测量尺寸。</p></header>
-        <article class="tool-card vision-feature" data-service="vision" data-mode="云端分析">
-          <div class="tool-symbol vision-symbol" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M15 7H9a2 2 0 0 0-2 2v6m26-8h6a2 2 0 0 1 2 2v6M7 33v6a2 2 0 0 0 2 2h6m26-8v6a2 2 0 0 1-2 2h-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M11 24s5-8 13-8 13 8 13 8-5 8-13 8-13-8-13-8Z" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg></div>
-          <div class="feature-copy"><div class="feature-kicker"><span class="tool-index">01</span><p class="tool-type">CNT VISION · 图像理解</p></div><h3>让图像，回答你的问题。</h3><p class="tool-description">询问碳管分布、团聚与取向，结合标尺估算长度和宽度。</p></div>
-          <div class="feature-action"><span class="status-pill checking"><i></i><b>检查中</b></span><a class="tool-link" href="vision/"><span>打开碳管视觉问答</span><b aria-hidden="true">↗</b></a></div>
-        </article>
-        <div class="tool-grid image-grid">
-          <article class="tool-card" data-service="opt" data-mode="云端分析">
-            <div class="card-top"><span class="tool-index">02</span><span class="status-pill checking"><i></i><b>检查中</b></span></div><div class="tool-symbol optical-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="tool-type">OPTICAL MICROGRAPH</p><h3>OptCNT 光学分析</h3><p class="tool-description">光学图像骨架提取、逐根测量、空间均匀性与团聚判定，支持组间对比。</p><div class="tag-row"><span>骨架分析</span><span>组间对比</span></div><a class="tool-link" href="https://opt-cnt.47.236.76.214.nip.io/"><span>打开光学分析台</span><b aria-hidden="true">↗</b></a>
-          </article>
-          <article class="tool-card" data-service="tem" data-mode="云端分析">
-            <div class="card-top"><span class="tool-index">03</span><span class="status-pill checking"><i></i><b>检查中</b></span></div><div class="tool-symbol tem-symbol" aria-hidden="true"><span></span><span></span><span></span></div><p class="tool-type">TRANSMISSION ELECTRON</p><h3>TEM CNT Analyzer</h3><p class="tool-description">透射电镜图像结构识别，辅助纳米尺度碳管结构复核。</p><div class="tag-row"><span>TEM 图像</span><span>结构识别</span></div><a class="tool-link" href="https://tem-cnt.47.236.76.214.nip.io/"><span>打开 TEM 分析台</span><b aria-hidden="true">↗</b></a>
-          </article>
-          <article class="tool-card" data-service="sem" data-mode="云端分析">
-            <div class="card-top"><span class="tool-index">04</span><span class="status-pill checking"><i></i><b>检查中</b></span></div><div class="tool-symbol sem-symbol" aria-hidden="true"><i></i><i></i><i></i></div><p class="tool-type">SCANNING ELECTRON</p><h3>SEM CNT Analyzer</h3><p class="tool-description">扫描电镜管径分析，支持标尺识别、ROI 选区、管径分布与统计导出。</p><div class="tag-row"><span>管径统计</span><span>ROI 选区</span></div><a class="tool-link" href="https://sem.47.236.76.214.nip.io/"><span>打开 SEM 分析台</span><b aria-hidden="true">↗</b></a>
-          </article>
-        </div>
-      </section>
-      <section class="tool-group" id="spectrum-tools" aria-labelledby="spectrum-title">
-        <header class="group-heading"><div><p class="eyebrow">PARTICLE & SPECTRUM</p><h2 id="spectrum-title">粒度与光谱</h2></div><p>从分布与谱峰中提取材料信息。</p></header>
-        <div class="tool-grid pair-grid">
-          <article class="tool-card" data-service="grain" data-mode="云端分析">
-            <div class="card-top"><span class="tool-index">05</span><span class="status-pill checking"><i></i><b>检查中</b></span></div><div class="tool-symbol grain-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="tool-type">PARTICLE SIZE DECONVOLUTION</p><h3>GrainPeak 粒度分峰</h3><p class="tool-description">粒度分布多峰拟合，输出峰参数、拟合优度和面积占比。</p><div class="tag-row"><span>多峰拟合</span><span>CSV 导出</span></div><a class="tool-link" href="https://grain-peak.47.236.76.214.nip.io/"><span>打开分峰台</span><b aria-hidden="true">↗</b></a>
-          </article>
-          <article class="tool-card" data-service="uv" data-mode="浏览器计算">
-            <div class="card-top"><span class="tool-index">06</span><span class="status-pill checking"><i></i><b>检查中</b></span></div><div class="tool-symbol uv-symbol" aria-hidden="true"><i></i></div><p class="tool-type">UV–VIS SPECTRUM</p><h3>UV 光谱积分</h3><p class="tool-description">多光谱叠加、线性基线扣除与峰面积对比。</p><div class="tag-row"><span>峰面积</span><span>基线扣除</span></div><a class="tool-link" href="https://uv-spectrum.47.236.76.214.nip.io/"><span>打开光谱台</span><b aria-hidden="true">↗</b></a>
-          </article>
-          <article class="tool-card" data-service="raman" data-mode="云端分析">
-            <div class="card-top"><span class="tool-index">07</span><span class="status-pill checking"><i></i><b>检查中</b></span></div><div class="tool-symbol raman-symbol" aria-hidden="true"><i></i><i></i><i></i></div><p class="tool-type">RAMAN SPECTROSCOPY</p><h3>RamanFit Pro</h3><p class="tool-description">RBM、D 带与 G 带检测拟合，分析直径、候选手性及碳管类型。</p><div class="tag-row"><span>拉曼拟合</span><span>RBM 手性</span></div><a class="tool-link" href="https://raman.47.236.76.214.nip.io/"><span>打开拉曼台</span><b aria-hidden="true">↗</b></a>
-          </article>
-          <article class="tool-card" data-service="xrd" data-mode="浏览器计算">
-            <div class="card-top"><span class="tool-index">08</span><span class="status-pill checking"><i></i><b>检查中</b></span></div>
-            <div class="tool-symbol xrd-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-            <p class="tool-type">X-RAY DIFFRACTION</p><h3>CNT-XRD 碳材料衍射分析</h3>
-            <p class="tool-description">批量拟合碳管衍射峰，估算层间距、表观晶畴尺寸与单壁管束管径。</p>
-            <div class="tag-row"><span>峰形拟合</span><span>CSV 导出</span></div>
-            <a class="tool-link" href="https://cnt-xrd.47.236.76.214.nip.io/"><span>打开 XRD 分析台</span><b aria-hidden="true">↗</b></a>
-          </article>
-        </div>
-      </section>
-      <section class="tool-group" id="process-tools" aria-labelledby="process-title">
-        <header class="group-heading"><div><p class="eyebrow">PROPERTY & PROCESS</p><h2 id="process-title">性质与生产</h2></div><p>连接材料表征与工艺决策。</p></header>
-        <div class="tool-grid pair-grid">
-          <article class="tool-card" data-service="bet" data-mode="云端分析">
-            <div class="card-top"><span class="tool-index">09</span><span class="status-pill checking"><i></i><b>检查中</b></span></div><div class="tool-symbol bet-symbol" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><p class="tool-type">PROPERTY PREDICTION</p><h3>CNT-BET 预测工作台</h3><p class="tool-description">BET、粉末电阻率与反向设计，支持 MWCNT / SWCNT 结构或工艺模型。</p><div class="tag-row"><span>性质预测</span><span>反向设计</span></div><a class="tool-link" href="https://47.236.76.214.nip.io/"><span>打开预测台</span><b aria-hidden="true">↗</b></a>
-          </article>
-          <article class="tool-card" data-service="production" data-mode="授权访问">
-            <div class="card-top"><span class="tool-index">10</span><span class="status-pill checking"><i></i><b>检查中</b></span></div><div class="tool-symbol production-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="tool-type">PRODUCTION INTELLIGENCE</p><h3>CNT 生产数据分析</h3><p class="tool-description">质量门禁、炉号排名、异常诊断与生产报表。使用时需要授权账号。</p><div class="tag-row"><span>授权访问</span><span>生产 KPI</span></div><a class="tool-link" href="https://cnt-analysis.47.236.76.214.nip.io/"><span>打开生产工作台</span><b aria-hidden="true">↗</b></a>
-          </article>
-        </div>
-      </section>
-      <section class="tool-group" id="simulation-tools" aria-labelledby="simulation-title">
-        <header class="group-heading"><div><p class="eyebrow">SIMULATION DATABASE</p><h2 id="simulation-title">模拟数据库</h2></div><p>归档计算证据，追溯每次仿真。</p></header>
-        <article class="tool-card archive-card" data-service="furnace" data-mode="只读归档">
-          <div class="card-top"><span class="tool-index">11</span><span class="status-pill checking"><i></i><b>检查中</b></span></div><div class="archive-body"><div><p class="tool-type">SIMULATION DATA ARCHIVE</p><h3>仿真数据集归档</h3><p class="tool-description">工况组合、内部状态图、统计数据与完整性校验统一归档。当前收录 OC 炉管 CFD 参数扫描数据集。</p></div><a class="tool-link" href="https://sim-db.47.236.76.214.nip.io/"><span>打开归档数据库</span><b aria-hidden="true">↗</b></a></div>
-        </article>
-      </section>
+      <div class="header-actions">
+        <details class="health">
+          <summary><svg class="icon pulse" aria-hidden="true"><use href="#i-pulse"/></svg><span id="serviceSummary" role="status">正在检查服务</span><span id="compactSummary">检查中</span><svg class="icon down" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="health-panel">
+            <h2>服务状态</h2>
+            <p>浏览器仅检查服务或静态站点的健康文件。跨域或网络限制可能导致“待核验”。各工具独立运行，数据不自动互通。</p>
+            <ul id="healthList"></ul>
+          </div>
+        </details>
+        <button id="refreshServices" type="button" title="重新检查服务" aria-label="重新检查服务"><svg class="icon refresh" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+        <button class="theme-toggle" type="button" data-theme-toggle><svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg><span data-theme-label>深色</span></button>
+      </div>
     </div>
-    <section id="usage" class="usage-log shell" aria-labelledby="usage-title">
-      <header><div><h2 id="usage-title">工具使用日志</h2><p>按北京时间统计。导入、分析、导出或检索等操作计入使用，同一工具每天按浏览器去重。</p></div>
-        <div class="usage-controls"><label>统计日期 <input type="date" aria-label="统计日期"></label><button type="button">刷新</button></div>
+  </header>
+  <main>
+    <div id="catalog">
+      <section class="hero" aria-labelledby="workbench">
+        <div class="shell">
+          <div class="hero-copy">
+            <p class="eyebrow" aria-hidden="true"><i></i> CARBON NANOTUBE LAB</p>
+            <h1 id="workbench">碳纳米管科研工作台</h1>
+            <p class="intro">图像分析、光谱表征、性质预测与生产研究</p>
+            <div class="search-box" role="search">
+              <svg class="icon search" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="search" type="search" autocomplete="off" placeholder="搜索工具名称、分析方法或关键词" aria-label="搜索工具" aria-keyshortcuts="/" />
+              <kbd aria-hidden="true">/</kbd>
+              <button id="clearSearch" aria-label="清空搜索" type="button" hidden><svg class="icon close" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
+          </div>
+          <div class="annotation" aria-hidden="true"><i></i><span>SWCNT</span><small>单壁碳纳米管</small></div>
+        </div>
+      </section>
+      <div class="shell" id="tools" tabindex="-1">
+        <div class="toolbar">
+          <nav class="categories" aria-label="工具分类">
+            <button type="button" data-group="" data-short="全部" aria-pressed="true"><span>全部工具</span><b>11</b></button>
+            <button type="button" data-group="image-tools" data-short="图像" aria-pressed="false"><span>图像与结构</span><b>4</b></button>
+            <button type="button" data-group="spectrum-tools" data-short="粒度光谱" aria-pressed="false"><span>粒度与光谱</span><b>4</b></button>
+            <button type="button" data-group="process-tools" data-short="性质生产" aria-pressed="false"><span>性质与生产</span><b>2</b></button>
+            <button type="button" data-group="simulation-tools" data-short="仿真库" aria-pressed="false"><span>模拟数据库</span><b>1</b></button>
+          </nav>
+          <div class="display">
+            <label class="mode"><svg class="icon filter" aria-hidden="true"><use href="#i-filter"/></svg><select id="tool-mode" aria-label="按运行方式筛选">
+              <option value="">运行方式</option><option>浏览器计算</option><option>云端分析</option><option>授权访问</option><option>只读归档</option>
+            </select><svg class="icon down" aria-hidden="true"><use href="#i-down"/></svg></label>
+            <div class="switch" role="group" aria-label="显示方式">
+              <button type="button" data-layout="grid" aria-label="网格视图" title="网格视图" aria-pressed="true"><svg class="icon grid" aria-hidden="true"><use href="#i-grid"/></svg></button>
+              <button type="button" data-layout="list" aria-label="列表视图" title="列表视图" aria-pressed="false"><svg class="icon list" aria-hidden="true"><use href="#i-list"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="result-note" hidden><span id="resultCount" role="status"></span><button id="reset" type="button">清除筛选</button></div>
+        <p class="sr-only" id="savedNote" role="status"></p>
+        <div class="tool-grid">
+          <section class="tool-group" id="image-tools" aria-label="图像与结构">
+            <article class="tool-card" data-service="vision" data-mode="云端分析" data-keywords="AI 助手 识图 长度 宽度 管径 标定 对话">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#vision"/></svg>
+                <div><h3><a class="tool-link" href="vision/">碳管视觉问答</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">01</span>CNT VISION</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏碳管视觉问答" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">上传显微图像，询问碳管分布、团聚和取向，结合标尺估算尺寸。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+            <article class="tool-card" data-service="opt" data-mode="云端分析" data-keywords="显微镜 空间 团聚判定 组间对比 ROI">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#opt"/></svg>
+                <div><h3><a class="tool-link" href="https://opt-cnt.47.236.76.214.nip.io/">OptCNT 光学分析</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">02</span>OPTICAL MICROSCOPY</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏OptCNT 光学分析" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">提取碳管骨架，逐根测量长度，比较不同样品的分散均匀性。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+            <article class="tool-card" data-service="tem" data-mode="云端分析" data-keywords="图像 显微镜 标尺 文件夹 直径 统计 CSV">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#tem"/></svg>
+                <div><h3><a class="tool-link" href="https://tem-cnt.47.236.76.214.nip.io/">TEM 透射电镜</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">03</span>TEM CNT ANALYZER</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏TEM 透射电镜" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">识别碳管结构，复核管径与壁型，支持批量测量和报告导出。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+            <article class="tool-card" data-service="sem" data-mode="云端分析" data-keywords="显微镜 ROI 选区 直径 纤维 标尺 CSV">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#sem"/></svg>
+                <div><h3><a class="tool-link" href="https://sem.47.236.76.214.nip.io/">SEM 扫描电镜</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">04</span>SEM CNT ANALYZER</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏SEM 扫描电镜" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">框选图像区域，标定比例尺，统计管径分布并导出测量数据。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+          </section>
+          <section class="tool-group" id="spectrum-tools" aria-label="粒度与光谱">
+            <article class="tool-card" data-service="grain" data-mode="云端分析" data-keywords="粒径 伪沃伊特 高斯 多峰拟合 CSV">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#grain"/></svg>
+                <div><h3><a class="tool-link" href="https://grain-peak.47.236.76.214.nip.io/">GrainPeak 粒度分峰</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">05</span>PARTICLE SIZE</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏GrainPeak 粒度分峰" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">拟合粒度分布中的多个峰，比较峰位、峰宽和各峰面积占比。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+            <article class="tool-card" data-service="uv" data-mode="浏览器计算" data-keywords="吸光度 波长 UV 光谱 批量 积分">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#uv"/></svg>
+                <div><h3><a class="tool-link" href="https://uv-spectrum.47.236.76.214.nip.io/">UV–Vis 光谱积分</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">06</span>UV–VIS SPECTRUM</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏UV–Vis 光谱积分" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">叠加紫外可见光谱，拖选区间，扣除线性基线并计算峰面积比。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon local" aria-hidden="true"><use href="#i-local"/></svg>浏览器计算</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+            <article class="tool-card" data-service="raman" data-mode="云端分析" data-keywords="拉曼光谱 金属性 半导体 G/D 峰编辑">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#raman"/></svg>
+                <div><h3><a class="tool-link" href="https://raman.47.236.76.214.nip.io/">RamanFit Pro 拉曼</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">07</span>RAMAN SPECTROSCOPY</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏RamanFit Pro 拉曼" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">拟合 RBM、D 带和 G 带，估算管径，查看候选手性和碳管类型。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+            <article class="tool-card" data-service="xrd" data-mode="浏览器计算" data-keywords="X射线 XRD 碳材料 Bragg 峰形拟合 CSV">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#xrd"/></svg>
+                <div><h3><a class="tool-link" href="https://cnt-xrd.47.236.76.214.nip.io/">CNT-XRD 衍射分析</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">08</span>X-RAY DIFFRACTION</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏CNT-XRD 衍射分析" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">批量拟合衍射峰，估算碳层间距、表观晶畴尺寸和管束直径。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon local" aria-hidden="true"><use href="#i-local"/></svg>浏览器计算</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+          </section>
+          <section class="tool-group" id="process-tools" aria-label="性质与生产">
+            <article class="tool-card" data-service="bet" data-mode="云端分析" data-keywords="MWCNT SWCNT 多壁 单壁 快速估算 性能 What-if">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#bet"/></svg>
+                <div><h3><a class="tool-link" href="https://47.236.76.214.nip.io/">CNT-BET 性质预测</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">09</span>PROPERTY PREDICTION</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏CNT-BET 性质预测" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">按碳管结构或工艺预测比表面积和粉末电阻率，支持反向设计。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon cloud" aria-hidden="true"><use href="#i-cloud"/></svg>云端分析</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+            <article class="tool-card" data-service="production" data-mode="授权访问" data-keywords="CNT 炉号排名 故障诊断 质量门禁 生产 KPI">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#production"/></svg>
+                <div><h3><a class="tool-link" href="https://cnt-analysis.47.236.76.214.nip.io/">生产数据分析</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">10</span>PRODUCTION ANALYTICS</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏生产数据分析" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">按产线和炉号查看产量、产率与异常记录，生成生产报表。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon lock" aria-hidden="true"><use href="#i-lock"/></svg>授权访问</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+          </section>
+          <section class="tool-group" id="simulation-tools" aria-label="模拟数据库">
+            <article class="tool-card" data-service="furnace" data-mode="只读归档" data-keywords="COMSOL 数值模拟 仿真数据集归档 计算">
+              <div class="card-heading">
+                <svg class="tool-icon" aria-hidden="true"><use href="assets/tool-icons.svg#furnace"/></svg>
+                <div><h3><a class="tool-link" href="https://sim-db.47.236.76.214.nip.io/">仿真数据库</a></h3>
+                  <p class="tool-type" lang="en"><span class="tool-index">11</span>SIMULATION ARCHIVE</p>
+                </div>
+              </div>
+              <button class="favorite" type="button" aria-label="收藏仿真数据库" aria-pressed="false"><svg class="icon star" aria-hidden="true"><use href="#i-star"/></svg></button>
+              <p class="tool-description">检索 OC 炉管 CFD 工况，查阅状态图、统计结果与校验清单。</p>
+              <div class="card-foot">
+                <span class="run-mode"><svg class="icon archive" aria-hidden="true"><use href="#i-archive"/></svg>只读归档</span>
+                <span class="status-pill checking"><i></i><b>检查中</b></span>
+                <svg class="icon launch" aria-hidden="true"><use href="#i-launch"/></svg>
+              </div>
+            </article>
+          </section>
+        </div>
+        <section id="empty" hidden>
+          <h2></h2><p></p><button id="showAll" type="button">查看全部工具</button>
+        </section>
+      </div>
+    </div>
+    <section id="usage" class="usage-log shell" aria-labelledby="usage-title" hidden>
+      <header>
+        <div><h1 id="usage-title">工具使用日志</h1>
+          <p>按北京时间统计导入、分析、导出或检索等操作。同一工具每天按浏览器去重。</p>
+        </div>
+        <div class="usage-controls"><label>统计日期 <input type="date" aria-label="统计日期" /></label><button type="button"><svg class="icon refresh" aria-hidden="true"><use href="#i-refresh"/></svg>刷新</button></div>
       </header>
-      <table><thead><tr><th scope="col">工具</th><th scope="col">使用人数</th></tr></thead><tbody></tbody></table>
       <p role="status" aria-live="polite"></p>
+      <table><thead><tr><th scope="col">工具</th><th scope="col">活跃浏览器数</th></tr></thead><tbody></tbody></table>
     </section>
   </main>
-  <footer class="site-footer shell"><div><strong>CNT LAB</strong><span>碳管科学工具</span></div><p>保留原始数据，让每个结论都有依据。</p><a href="#top">回到顶部 ↑</a></footer>
+  <footer class="shell"><span>CNT LAB <i></i> 天奈工具</span><a href="#top" id="toTop">回到顶部 <svg class="icon up" aria-hidden="true"><use href="#i-up"/></svg></a></footer>
 </body>
 </html>

@@ -1,129 +1,54 @@
-/* CNT Lab 主题层：颜色变量、深色模式覆盖、品牌资产与状态语义色。
-   组件的尺寸与布局由各项目的 styles.css 负责，此处不重复定义，
-   避免同一选择器被两个文件分段覆盖。 */
-
+/* Portal colours. The workbenches maintain their own canvas and theme styles. */
 :root {
-  color-scheme: light;
-  --ink: #17322e;
-  --deep: #0c3531;
-  --teal: #0b7a70;
-  --mint: #8fcfc0;
-  --lime: #cdea72;
-  --coral: #f17b64;
-  --amber: #d99b42;
-  --paper: #f3f5f0;
-  --surface: #ffffff;
-  --surface-soft: #edf2ee;
-  --line: #d8e1dc;
-  --muted: #55685f;
-  --quiet: #81918c;
-  --shadow: 0 24px 70px rgba(17, 50, 44, .11);
+  --ink: #12233f;
+  --muted: #536781;
+  --subtle: #63768f;
+  --line: #dbe4ef;
+  --paper: #f2f5fa;
+  --surface: #fff;
+  --soft: #f5f8fc;
+  --blue: #135edb;
+  --tint: #e9f2ff;
+  --shadow: 0 3px 9px #233b6505, 0 1px 3px #12305604;
+  --online: #0da57e;
+  --offline: #df485d;
+  --check: #de9117;
+  --unknown: #8998b0;
+  --star: #e8940b;
+  --icon-blue: #166beb;
+  --icon-purple: #7652d5;
+  --icon-teal: #00868c;
+  --icon-orange: #db692b;
+  --icon-cyan: #087cbd;
 }
-
 :root[data-theme="dark"] {
-  color-scheme: dark;
-  --ink: #edf7f3;
-  --deep: #071d1b;
-  --teal: #68d3c4;
-  --mint: #65b7aa;
-  --lime: #ccec70;
-  --coral: #ff8a72;
-  --amber: #efb65f;
-  --paper: #081a18;
-  --surface: #102724;
-  --surface-soft: #16322e;
-  --line: #29453f;
-  --muted: #9aada7;
-  --quiet: #78908a;
-  --shadow: 0 28px 78px rgba(0, 0, 0, .34);
+  --ink: #edf5ff;
+  --muted: #a4b6cf;
+  --subtle: #95a9c6;
+  --line: #273954;
+  --paper: #080f1e;
+  --surface: #101c30;
+  --soft: #15253d;
+  --blue: #83baff;
+  --tint: #183151;
+  --shadow: 0 4px 20px #0001;
+  --online: #38d4aa;
+  --offline: #fb8c98;
+  --check: #ffd277;
+  --unknown: #8ea1b9;
+  --star: #ffca60;
+  --icon-blue: #69a9ff;
+  --icon-purple: #ae93ff;
+  --icon-teal: #46d7cd;
+  --icon-orange: #ffa46e;
+  --icon-cyan: #60c8ff;
 }
-
-body {
-  color: var(--ink);
-  background:
-    radial-gradient(circle at 82% 7%, color-mix(in srgb, var(--teal) 9%, transparent) 0, transparent 26rem),
-    var(--paper);
-  transition: color .22s ease, background-color .22s ease;
-}
-
-.site-header { position: relative; z-index: 10; }
-
-/* 主题开关：门户与 vision 页面共用同一段 DOM，样式集中在此处，
-   不在各页面 styles.css 里重复定义。 */
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-inline: 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  box-shadow: 0 5px 18px rgba(16, 45, 40, .05);
-  font: 750 14px/1 Inter, "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-  transition: .2s ease;
-}
-.theme-toggle:hover { color: var(--teal); border-color: color-mix(in srgb, var(--teal) 40%, var(--line)); transform: translateY(-1px); }
-.theme-toggle [data-theme-icon] { display: grid; width: 18px; height: 18px; place-items: center; font-size: 13px; }
-
-@media (max-width: 680px) {
-  .theme-toggle { padding-inline: 12px; gap: 6px; }
-  .theme-toggle [data-theme-label] { font-size: 12px; }
-}
-
-@media (max-width: 340px) {
-  .theme-toggle { width: 44px; padding: 0; gap: 0; }
-  .theme-toggle [data-theme-label] { display: none; }
-}
-
-/* 接口状态三态色。中性态由 styles.css 提供，
-   这里只补语义色，避免两边同时定义 checking。 */
-.status-pill.online { color: #2f6244; background: #e7f3e9; }
-.status-pill.checking { color: #7a5518; background: #fff3da; }
-.status-pill.offline { color: #9e4436; background: #fff0eb; }
-
-/* 品牌标识：logo 的 "nano" 字为深灰，深色页面上不可读，
-   给它一块浅色底片而不是用滤镜，以免破坏品牌绿。
-   门户用 .cnano-logo，vision 页面用 .brand img，两者共用同一张图。 */
-:root[data-theme="dark"] .cnano-logo,
-:root[data-theme="dark"] .brand img {
-  background: #f2f6f2;
-  border-radius: 7px;
-  padding: 3px 5px;
-}
-
-/* VISION 节点在浅色下是白底空心圆，深色下会变成几乎看不见的轮廓，
-   与另外三个实心节点失衡；给它一个实心深青底。 */
-:root[data-theme="dark"] .node-vision { color: #d6f2ea; background: #1d423c; }
-
-:root[data-theme="dark"] .status-pill.online { color: #9fe1b3; background: rgba(86, 174, 113, .14); }
-:root[data-theme="dark"] .status-pill.checking { color: #f2ca7b; background: rgba(235, 168, 73, .14); }
-:root[data-theme="dark"] .status-pill.offline { color: #ffab9c; background: rgba(237, 116, 92, .14); }
-
-/* 工具图标的浅色底在深色页面上会盖过标题，成为最亮的元素。
-   深色模式下换成深底浅图形，让图标退回它应有的层级。 */
-:root[data-theme="dark"] .optical-symbol { background: #2a3618; }
-:root[data-theme="dark"] .optical-symbol i { background: #b5d96a; }
-:root[data-theme="dark"] .tem-symbol { background: #3a2620; }
-:root[data-theme="dark"] .tem-symbol span { background: #f0917c; }
-:root[data-theme="dark"] .sem-symbol { background: #1e2c38; }
-:root[data-theme="dark"] .sem-symbol i { border-color: #7aa8c8; }
-:root[data-theme="dark"] .sem-symbol i:nth-child(2) { border-color: #7aa8c8; }
-:root[data-theme="dark"] .sem-symbol i:nth-child(3) { background: #7aa8c8; }
-:root[data-theme="dark"] .grain-symbol { background: #2a2540; }
-:root[data-theme="dark"] .grain-symbol i { background: #a99ae0; }
-:root[data-theme="dark"] .uv-symbol { background: linear-gradient(145deg, #25301d, #2d2437); }
-:root[data-theme="dark"] .uv-symbol i { background: linear-gradient(150deg, transparent 0 27%, #6fb89b 28% 33%, transparent 34% 48%, #d987ad 49% 55%, transparent 56%); }
-:root[data-theme="dark"] .raman-symbol { background: #1d2e3a; }
-:root[data-theme="dark"] .raman-symbol i { background: #7aa9c4; }
-:root[data-theme="dark"] .bet-symbol { background: #332b1a; }
-:root[data-theme="dark"] .bet-symbol span { background: #e0b463; }
-:root[data-theme="dark"] .production-symbol { background: #222c34; }
-:root[data-theme="dark"] .production-symbol i { background: #8fa8bd; }
-
-[data-theme-toggle],a[href="https://zuestian.github.io/Cnanotools/"]{min-height:44px;min-width:44px}
-@media(min-width:341px){[data-theme-toggle] [data-theme-label]{display:inline}}
-
-:root[data-theme="dark"] .xrd-symbol {background:#153631;color:#86ddca}
+[data-service="vision"], [data-service="raman"], [data-service="production"] { --tone: var(--icon-blue); }
+[data-service="opt"], [data-service="uv"], [data-service="bet"] { --tone: var(--icon-teal); }
+[data-service="tem"], [data-service="xrd"] { --tone: var(--icon-purple); }
+[data-service="sem"], [data-service="furnace"] { --tone: var(--icon-cyan); }
+[data-service="grain"] { --tone: var(--icon-orange); }
+.status-pill.online { --state: var(--online); }
+.status-pill.offline { --state: var(--offline); }
+.status-pill.checking { --state: var(--check); }
+.status-pill.unknown { --state: var(--unknown); }
